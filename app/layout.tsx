@@ -13,10 +13,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+
 export const metadata: Metadata = {
-  title: "Listup | Kenya's Leading Verified Business Directory",
+  title: 'BiznaMtaani — Workspace Overview',
   description:
-    "Discover verified businesses, connect with trusted professionals, and grow your presence across all 47 counties in Kenya.",
+    'Manage your businesses, track profile views and enquiries, and grow your digital readiness across your workspace.',
+  openGraph: {
+    title: 'BiznaMtaani — Workspace Overview',
+    description:
+      'Manage your businesses, track profile views and enquiries, and grow your digital readiness across your workspace.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'BiznaMtaani — Workspace Overview',
+    description:
+      'Manage your businesses, track profile views and enquiries, and grow your digital readiness across your workspace.',
+  },
 };
 
 export default function RootLayout({

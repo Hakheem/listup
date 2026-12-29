@@ -1,12 +1,9 @@
-import React from "react";
+import DashboardApp from "@/components/dashboard/DashboardApp";
+import { getDashboardData } from "@/app/actions/dashboard";
 
-export default function BusinessPage() {
-  return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">Business Dashboard</h1>
-      <p className="text-muted-foreground text-sm">
-        Manage your business profile, listings, customer reviews, and analytics.
-      </p>
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const initialData = await getDashboardData();
+  return <DashboardApp initialData={initialData} />;
 }

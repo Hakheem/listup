@@ -275,7 +275,7 @@ export function MobileMenu({
             </div>
             <div className="flex items-center gap-2">
               <Mail className="w-3.5 h-3.5 text-secondary shrink-0" />
-              <span>info@listup.co.ke</span>
+              <span>info@biznamtaani.co.ke</span>
             </div>
           </div>
         </div>
@@ -285,7 +285,7 @@ export function MobileMenu({
       <AlertDialog open={showLogoutAlert} onOpenChange={setShowLogoutAlert}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Log out of Listup?</AlertDialogTitle>
+            <AlertDialogTitle>Log out of BiznaMtaani?</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to log out? You will need to sign in again to
               access your account preferences and saved listings.

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Container } from "./Container";
 import { MapPin, Phone, Mail, ArrowRight } from "lucide-react";
 import {
@@ -18,19 +19,19 @@ const socialLinks: { label: string; href: string; icon: IconType }[] = [
 ];
 
 const aboutLinks: { label: string; href: string }[] = [
-  { label: "About Us", href: "#about" },
-  { label: "Careers", href: "#careers" },
-  { label: "Contact Us", href: "#contact" },
-  { label: "Blog & News", href: "#blog" },
-  { label: "FAQs", href: "#faq" },
+  { label: "Categories", href: "/businesses" },
+  { label: "List Your Business", href: "/signup" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact Us", href: "/contact" },
+  { label: "FAQs", href: "/faq" },
 ];
 
 const quickLinks: { label: string; href: string }[] = [
-  { label: "Categories", href: "#categories" },
-  { label: "47 Counties", href: "#counties" },
-  { label: "List Your Business", href: "/signup" },
-  { label: "Privacy Policy", href: "#privacy" },
-  { label: "Terms of Service", href: "#terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Cookies", href: "/cookies" },
+  { label: "User Data Policy", href: "/#" },
+  { label: "Pricing", href: "/#pricing" },
 ];
 
 const contactDetails = [
@@ -41,13 +42,13 @@ const contactDetails = [
   },
   {
     icon: Phone,
-    value: "+254 700 000 000",
-    href: "tel:+254700000000",
+    value: "+254 719991326",
+    href: "tel:+254719991326",
   },
   {
     icon: Mail,
-    value: "info@listup.co.ke",
-    href: "mailto:info@listup.co.ke",
+    value: "info@biznamtaani.co.ke",
+    href: "mailto:info@biznamtaani.co.ke",
   },
 ];
 
@@ -58,11 +59,19 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-white/10">
           {/* Col 1: Brand & Bio */}
           <div className="lg:col-span-2 space-y-5">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <div className="relative h-8 w-11 shrink-0 rounded-md bg-white/95 p-1">
+                <Image
+                  src="/images/biznamtaani-mark.png"
+                  alt="BiznaMtaani logo"
+                  fill
+                  sizes="44px"
+                  className="object-contain p-0.5"
+                />
+              </div>
               <span className="text-2xl font-extrabold tracking-tight text-white">
-                List<span className="text-[#00aeef]">up</span>
+                Bizna<span className="text-[#00aeef]">Mtaani.</span>
               </span>
-              <span className="w-2 h-2 rounded-full bg-[#00aeef]" />
             </Link>
             <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
               The leading digital business directory for Kenyan enterprises.
@@ -90,7 +99,7 @@ export function Footer() {
           {/* Col 2: About Links */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold tracking-wider uppercase text-white">
-              About
+              Quick Links
             </h4>
             <ul className="space-y-2.5 text-sm">
               {aboutLinks.map(({ label, href }) => (
@@ -109,7 +118,7 @@ export function Footer() {
           {/* Col 3: Quick Links */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold tracking-wider uppercase text-white">
-              Quick Links
+              Helpful Links
             </h4>
             <ul className="space-y-2.5 text-sm">
               {quickLinks.map(({ label, href }) => (
@@ -164,7 +173,7 @@ export function Footer() {
 
         {/* Bottom Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} Listup. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} BiznaMtaani. All rights reserved.</p>
           <p className="flex items-center gap-2">
             <span>Powered by</span>
             <span className="font-semibold text-white">

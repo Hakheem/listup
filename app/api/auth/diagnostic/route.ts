@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
           ? "Resend HTTP API only"
           : "None configured",
       resendConfigured: Boolean(process.env.RESEND_API_KEY),
-      resendFrom: process.env.RESEND_FROM ?? "Listup <onboarding@resend.dev> (default)",
+      resendFrom: process.env.RESEND_FROM ?? "BiznaMtaani <onboarding@resend.dev> (default)",
       smtpConfigured: Boolean(process.env.SMTP_HOST),
       smtpHost: process.env.SMTP_HOST ?? "NOT_SET",
       smtpPort: Number(process.env.SMTP_PORT ?? 587),

@@ -14,59 +14,53 @@ export function PricingSection() {
   const plans = [
     {
       name: "Starter",
-      description:
-        "Ideal for small & growing local businesses starting online.",
-      monthlyPrice: "2,499",
-      annualPrice: "1,999",
+      description: "Ideal for small businesses getting started.",
+      monthlyPrice: 50,
       popular: false,
       buttonText: "Subscribe",
       features: [
-        "1 Verified Business Listing",
-        "1-3 Team Member Access",
-        "Profile photo & gallery management",
-        "Customer reviews management",
-        "Basic analytics & visitor reports",
-        "99.5% Platform uptime guarantee",
-        "Daily automated backups",
-        "Standard phone & email support",
+        "Up to 3 Verified Business listing",
+        "Basic profile view chart",
+        "3 Business Portfolio Gallery",
+        "Customer enquiry inbox",
+        "30 days Business analytics",
+        "1 Team member",
+        "0 Featured listing",
+        "Business Website",
       ],
     },
     {
       name: "Growth",
-      description:
-        "Perfect for businesses looking to dominate search and capture more leads.",
-      monthlyPrice: "4,999",
-      annualPrice: "3,999",
+      description: "For growing local brands",
+      monthlyPrice: 500,
       popular: true,
       buttonText: "Subscribe",
       features: [
-        "Everything in Starter, plus:",
-        "Unlimited directory listings",
-        "Up to 10 team management seats",
-        "Automatic lead forwarding (WhatsApp & SMS)",
-        "Premium SEO optimized profile ranking",
-        "Official Brand Verification Blue Badge",
-        "Social media directory syndication",
-        "Priority 24/7 business support",
+        "Up to 10 Verified Business listing",
+        "Advanced profile view chart",
+        "10 Business Portfolio Gallery",
+        "Direct whatsapp & booking link",
+        "90 days performance analytics",
+        "Add on Featured listing",
+        "Priority approval & search placements",
+        "Business website & Email setup",
       ],
     },
     {
-      name: "Pro / Scale",
-      description:
-        "For established firms, multi-branch franchises and agencies.",
-      monthlyPrice: "8,999",
-      annualPrice: "7,199",
+      name: "Business",
+      description: "For multi-branch teams",
+      monthlyPrice: 1500,
       popular: false,
       buttonText: "Subscribe",
       features: [
-        "Everything in Growth, plus:",
-        "Dedicated account manager",
-        "Custom API & webhook integrations",
-        "Multi-county & branch management",
-        "Custom branded landing page setup",
-        "Quarterly performance reviews",
-        "White-glove listing onboarding",
-        "24/7 VIP hotline & emergency assistance",
+        "Unlimited Verified Business listing",
+        "Advanced profile view chart",
+        "20 Business Portfolio Gallery",
+        "Dedicated onboarding support",
+        "Quarterly visibility audit",
+        "Unlimited Featured listing",
+        "5 Team members access & roles",
+        "Business website & Email setup",
       ],
     },
   ];
@@ -156,16 +150,23 @@ export function PricingSection() {
                   </p>
 
                   {/* Price Display */}
-                  <div className="my-6 flex items-baseline gap-1.5">
-                    <span className="text-xs font-semibold text-muted-foreground">
-                      KES
-                    </span>
-                    <span className="text-3xl sm:text-4xl font-extrabold text-primary">
-                      {isAnnual ? plan.annualPrice : plan.monthlyPrice}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      / month
-                    </span>
+                  <div className="my-6 space-y-1">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        KES
+                      </span>
+                      <span className="text-3xl sm:text-4xl font-extrabold text-primary">
+                        {plan.monthlyPrice.toLocaleString("en-KE")}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        / month
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-medium text-emerald-700">
+                      {isAnnual
+                        ? `KES ${(plan.monthlyPrice * 10).toLocaleString("en-KE")} billed yearly (2 months free)`
+                        : `Billed monthly · Save KES ${(plan.monthlyPrice * 2).toLocaleString("en-KE")}/yr on annual`}
+                    </p>
                   </div>
 
                   <Link href="/signup" className="w-full block mb-6">

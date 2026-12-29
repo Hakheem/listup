@@ -38,6 +38,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import Image from "next/image";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -52,10 +53,7 @@ export function Header() {
 
   const navLinks = [
     { label: "Home", href: "/" },
-    { label: "Business", href: "/businesses" },
-    { label: "Jobs", href: "/jobs" },
-    { label: "Professionals", href: "/professionals" },
-    { label: "Data Hub", href: "/data-hub" },
+    { label: "Businesses", href: "/businesses" },
     { label: "Contact Us", href: "/contact" },
   ];
 
@@ -100,11 +98,23 @@ export function Header() {
           <div className="grid grid-cols-[auto_1fr_auto] items-center h-18 w-full gap-4">
             {/* Left Column: Brand Logo */}
             <div className="flex items-center justify-start">
-              <Link href="/" className="flex items-center gap-2 group">
-                <span className="text-2xl font-bold bg-gradient-to-b from-secondary to-gray-900 bg-clip-text text-transparent">
-                  Listup
-                </span>
-              </Link>
+             {/* Logo */}
+          <Link href="/" className="flex items-center gap-2 shrink-0">
+            <div className="relative h-7 w-10">
+              <Image
+                src="/images/biznamtaani-mark.png"
+                alt="BiznaMtaani logo"
+                fill
+                sizes="40px"
+                referrerPolicy="no-referrer"
+                className="object-contain"
+                priority
+              />
+            </div>
+            <span className="text-[20px] font-bold tracking-[-0.02em] text-primary whitespace-nowrap">
+              BiznaMtaani
+            </span>
+          </Link>
             </div>
 
             {/* Center Column: Navigation Links */}
@@ -141,7 +151,7 @@ export function Header() {
                       render={
                         <button
                           type="button"
-                          className="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-border/80 bg-background hover:bg-muted/60 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-secondary/40 cursor-pointer"
+                          className="flex items-center gap-2.5 px-2.5 py-1 rounded-md border border-border/80 bg-background hover:bg-muted/60 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-secondary/40 cursor-pointer"
                         />
                       }
                     >
@@ -150,10 +160,10 @@ export function Header() {
                         <img
                           src={user.image}
                           alt={user.name || "User avatar"}
-                          className="w-7 h-7 rounded-full object-cover border border-secondary"
+                          className="w-7 h-7 rounded-md object-cover border border-secondary"
                         />
                       ) : (
-                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#003f88] to-[#00aeef] text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                        <div className="w-7 h-7 rounded-md bg-gradient-to-br from-[#003f88] to-[#00aeef] text-white text-xs font-bold flex items-center justify-center shadow-xs">
                           {getInitials(user.name, user.email)}
                         </div>
                       )}
@@ -171,7 +181,7 @@ export function Header() {
                         <p className="text-[11px] text-muted-foreground truncate">
                           {user.email}
                         </p>
-                        <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/15 text-secondary">
+                        <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-secondary/15 text-secondary">
                           {userRole}
                         </span>
                       </div>
@@ -252,17 +262,17 @@ export function Header() {
                 {user ? (
                   <button
                     onClick={() => setMobileMenuOpen(true)}
-                    className="flex items-center gap-1.5 p-1 rounded-full border border-border bg-background"
+                    className="flex items-center gap-1.5 p-1 rounded-md border border-border bg-background"
                   >
                     {user.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={user.image}
                         alt={user.name || "User"}
-                        className="w-7 h-7 rounded-full object-cover"
+                        className="w-7 h-7 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#003f88] to-[#00aeef] text-white text-xs font-bold flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-md bg-gradient-to-br from-[#003f88] to-[#00aeef] text-white text-xs font-bold flex items-center justify-center">
                         {getInitials(user.name, user.email)}
                       </div>
                     )}
@@ -314,7 +324,7 @@ export function Header() {
       <AlertDialog open={showLogoutAlert} onOpenChange={setShowLogoutAlert}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Log out of Listup?</AlertDialogTitle>
+            <AlertDialogTitle>Log out of BiznaMtaani?</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to log out? You will need to sign in again to
               access your account preferences and saved listings.

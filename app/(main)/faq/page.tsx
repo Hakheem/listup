@@ -136,7 +136,7 @@ const FAQ_DATA: FaqItem[] = [
     id: "biz-4",
     question: "What does verification mean?",
     answer:
-      "Verification confirms that your business registration and contact details have been reviewed by Listup, increasing customer trust.",
+      "Verification confirms that your business registration and contact details have been reviewed by BiznaMtaani, increasing customer trust.",
     category: "Businesses",
   },
   {
@@ -152,7 +152,7 @@ const FAQ_DATA: FaqItem[] = [
     id: "cus-1",
     question: "Is searching for businesses free?",
     answer:
-      "Yes, browsing and contacting listed businesses and professionals on Listup is completely free for customers.",
+      "Yes, browsing and contacting listed businesses and professionals on BiznaMtaani is completely free for customers.",
     category: "Customers",
   },
   {
@@ -240,7 +240,7 @@ const FaqPage = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Listup help..."
+                placeholder="Search BiznaMtaani help..."
                 className="w-full h-auto rounded-xl border-input bg-white pl-11 pr-4 py-3.5 text-sm shadow-sm focus-visible:border-primary text-secondary"
               />
             </div>

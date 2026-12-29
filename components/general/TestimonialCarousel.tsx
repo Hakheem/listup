@@ -18,7 +18,7 @@ const defaultTestimonials: TestimonialItem[] = [
   {
     id: 1,
     quote:
-      "Listing our clinic on Listup brought us over 40+ new direct patient bookings within the very first month. The verification badge gave our customers instant trust.",
+      "Listing our clinic on BiznaMtaani brought us over 40+ new direct patient bookings within the very first month. The verification badge gave our customers instant trust.",
     name: "Dr. Jane Mwangi",
     role: "Lead Optometrist & Founder",
     company: "Reliquef Eye Care Clinic (Nairobi)",

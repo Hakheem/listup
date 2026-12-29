@@ -17,14 +17,15 @@ function VerifyEmailContent() {
   const { data: session, isPending: isSessionLoading } = authClient.useSession();
 
   const isAlreadySentOnSignUp = searchParams.get("sent") === "true";
-  const [email, setEmail] = useState<string>(() => searchParams.get("email") ?? "");
+  const queryEmail = searchParams.get("email") ?? "";
+  const email = queryEmail || session?.user?.email || "";
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(() =>
     isAlreadySentOnSignUp
-      ? `A 6-digit code has been sent to ${searchParams.get("email") || "your email"}`
+      ? `A 6-digit code has been sent to ${queryEmail || "your email"}`
       : null
   );
   const [success, setSuccess] = useState(false);
@@ -33,16 +34,6 @@ function VerifyEmailContent() {
   const inputRefs = useRef<Array<HTMLInputElement | null>>(Array(OTP_LENGTH).fill(null));
   // If already sent during signup, don't trigger duplicate OTP dispatch on mount
   const hasSentInitialOtp = useRef(isAlreadySentOnSignUp);
-
-  // Sync email from search params or active session (essential for Google OAuth users)
-  useEffect(() => {
-    const queryEmail = searchParams.get("email");
-    if (queryEmail && queryEmail !== email) {
-      setEmail(queryEmail);
-    } else if (!email && session?.user?.email) {
-      setEmail(session.user.email);
-    }
-  }, [searchParams, session?.user?.email, email]);
 
   // Cooldown timer
   useEffect(() => {
@@ -56,15 +47,16 @@ function VerifyEmailContent() {
     if (!email || hasSentInitialOtp.current) return;
     hasSentInitialOtp.current = true;
 
-    console.log("[VerifyEmail] Requesting verification OTP for:", email);
-    setInfoMessage("Sending verification code to your email...");
-
-    authClient.emailOtp
-      .sendVerificationOtp({
-        email,
-        type: "email-verification",
-      })
-      .then((res) => {
+    let cancelled = false;
+    const sendOtp = async () => {
+      console.log("[VerifyEmail] Requesting verification OTP for:", email);
+      setInfoMessage("Sending verification code to your email...");
+      try {
+        const res = await authClient.emailOtp.sendVerificationOtp({
+          email,
+          type: "email-verification",
+        });
+        if (cancelled) return;
         if (res.error) {
           console.error("[VerifyEmail] sendVerificationOtp error:", res.error);
           setError(res.error.message || "Failed to send code. Click Resend.");
@@ -73,12 +65,21 @@ function VerifyEmailContent() {
           setInfoMessage(`A 6-digit code has been sent to ${email}`);
           setCooldown(RESEND_COOLDOWN);
         }
-      })
-      .catch((err) => {
+      } catch (err) {
+        if (cancelled) return;
         console.error("[VerifyEmail] sendVerificationOtp exception:", err);
         setError("Network error while requesting code. Please click Resend.");
         setInfoMessage(null);
-      });
+      }
+    };
+
+    const timer = window.setTimeout(() => {
+      void sendOtp();
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [email]);
 
   // OTP digit input handling
@@ -148,7 +149,7 @@ function VerifyEmailContent() {
       // Automatically sign in the user if password was retained from signup in this tab
       let signedIn = false;
       try {
-        const savedPass = sessionStorage.getItem("listup_pending_pass");
+        const savedPass = sessionStorage.getItem("biznamtaani_pending_pass");
         if (savedPass) {
           const signInRes = await authClient.signIn.email({
             email,
@@ -156,7 +157,7 @@ function VerifyEmailContent() {
           });
           if (!signInRes.error) {
             signedIn = true;
-            sessionStorage.removeItem("listup_pending_pass");
+            sessionStorage.removeItem("biznamtaani_pending_pass");
           }
         }
       } catch (err) {
@@ -166,10 +167,14 @@ function VerifyEmailContent() {
       setSuccess(true);
       setTimeout(() => {
         if (signedIn) {
-          window.location.href = "/onboarding";
+          router.push("/onboarding");
+          router.refresh();
         } else {
           // Fallback if password was not in memory (e.g. verified on another device)
-          window.location.href = `/login?verified=true&email=${encodeURIComponent(email)}&callbackUrl=%2Fonboarding`;
+          router.push(
+            `/login?verified=true&email=${encodeURIComponent(email)}&callbackUrl=%2Fonboarding`
+          );
+          router.refresh();
         }
       }, 1000);
     } catch (err: unknown) {
@@ -182,7 +187,10 @@ function VerifyEmailContent() {
   // Auto-verify when all digits are entered
   useEffect(() => {
     if (otp.length === OTP_LENGTH && digits.every(Boolean) && !isVerifying && !success) {
-      handleVerify();
+      const timer = window.setTimeout(() => {
+        void handleVerify();
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
   }, [otp, digits, isVerifying, success, handleVerify]);
 
@@ -221,7 +229,7 @@ function VerifyEmailContent() {
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl shadow-lg border border-border/60 overflow-hidden">
           {/* Header strip */}
-          <div className="bg-gradient-to-r from-[#003f88] to-[#00aeef] p-6 text-center">
+          <div className="bg-linear-to-r from-[#003f88] to-[#00aeef] p-6 text-center">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-3">
               <ShieldCheck className="w-7 h-7 text-white" />
             </div>

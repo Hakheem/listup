@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -7,42 +9,37 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-type FilterItem = { label: string; count?: number };
+export interface FilterItem {
+  label: string;
+  count?: number;
+}
 
-const appliedFilters = [
-  { label: "All Categories", active: true },
-  { label: "Location", active: false },
-  { label: "Ratings", active: false },
-  { label: "Status", active: false },
-];
+export interface DirectoryFilterState {
+  query: string;
+  subCategories: string[];
+  locations: string[];
+  rating: string;
+  status: string;
+}
 
-const subCategories: FilterItem[] = [
-  { label: "All Categories", count: 197 },
-  { label: "Pharmacies", count: 89 },
-  { label: "Clinics & ENT", count: 38 },
-  { label: "Wellness & Spa", count: 52 },
-  { label: "Medical Supplies", count: 7 },
-  { label: "Physiotherapy", count: 63 },
-  { label: "Occupational Safety", count: 135 },
-  { label: "Hygiene Services", count: 30 },
-  { label: "Safety Training", count: 30 },
-];
+interface FilterSidebarProps {
+  filters: DirectoryFilterState;
+  onChange: (next: DirectoryFilterState) => void;
+  onReset: () => void;
+  subCategoryOptions: FilterItem[];
+  locationOptions: FilterItem[];
+}
 
-const locations: FilterItem[] = [
-  { label: "All Cities", count: 235 },
-  { label: "Kisumu", count: 11 },
-  { label: "Mombasa", count: 50 },
-  { label: "Nairobi", count: 1208 },
-  { label: "Nakuru", count: 28 },
-  { label: "Eldoret", count: 42 },
-  { label: "Kericho", count: 42 },
-  { label: "Other Cities", count: 130 },
-];
+const RATINGS = ["All Ratings", "5 Stars", "4+ Stars", "3+ Stars"];
+const STATUSES = ["All Status", "Open Now Only", "Verified Only"];
 
-const ratings = ["5 Stars", "4+ Stars", "3+ Stars"];
-const statuses = ["Open Now Only", "Verified Only"];
-
-function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+function FilterGroup({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <details open className="group border-t pt-4">
       <summary className="mb-3 flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
@@ -54,79 +51,217 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-function CheckList({ items, prefix }: { items: FilterItem[]; prefix: string }) {
-  return (
-    <ul className="space-y-2">
-      {items.map((item, i) => (
-        <li key={item.label} className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Checkbox id={`${prefix}-${i}`} />
-            <Label htmlFor={`${prefix}-${i}`} className="text-sm font-normal">
-              {item.label}
-            </Label>
-          </div>
-          {item.count !== undefined && (
-            <span className="text-xs text-muted-foreground">{item.count}</span>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
+export function FilterSidebar({
+  filters,
+  onChange,
+  onReset,
+  subCategoryOptions,
+  locationOptions,
+}: FilterSidebarProps) {
+  const toggleItem = (
+    key: "subCategories" | "locations",
+    label: string
+  ) => {
+    const current = filters[key];
+    const next = current.includes(label)
+      ? current.filter((v) => v !== label)
+      : [...current, label];
+    onChange({ ...filters, [key]: next });
+  };
 
-function RadioList({ items, name }: { items: string[]; name: string }) {
-  return (
-    <RadioGroup defaultValue={items[0]} className="space-y-2">
-      {items.map((item, i) => (
-        <div key={item} className="flex items-center gap-2">
-          <RadioGroupItem value={item} id={`${name}-${i}`} />
-          <Label htmlFor={`${name}-${i}`} className="text-sm font-normal">
-            {item}
-          </Label>
-        </div>
-      ))}
-    </RadioGroup>
-  );
-}
+  const hasActive =
+    filters.query.trim() !== "" ||
+    filters.subCategories.length > 0 ||
+    filters.locations.length > 0 ||
+    filters.rating !== "All Ratings" ||
+    filters.status !== "All Status";
 
-export function FilterSidebar() {
   return (
-    <aside className="space-y-4">
-      <div className="rounded-xl border p-4">
+    <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+      <div className="rounded-md border p-4 bg-card">
         <p className="text-sm font-semibold">Filters Applied</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {appliedFilters.map((f) => (
-  <Badge
-    key={f.label}
-    variant="outline"
-    className={f.active ? "border-secondary bg-secondary/10 text-secondary" : "text-muted-foreground"}
-  >
-    {f.label}
-  </Badge>
-))}
+          <Badge
+            variant="outline"
+            className={
+              filters.subCategories.length > 0
+                ? "rounded-md border-secondary bg-secondary/10 text-secondary"
+                : "rounded-md text-muted-foreground"
+            }
+          >
+            {filters.subCategories.length > 0
+              ? `${filters.subCategories.length} Categories`
+              : "All Categories"}
+          </Badge>
+          <Badge
+            variant="outline"
+            className={
+              filters.locations.length > 0
+                ? "rounded-md border-secondary bg-secondary/10 text-secondary"
+                : "rounded-md text-muted-foreground"
+            }
+          >
+            {filters.locations.length > 0
+              ? `${filters.locations.length} Locations`
+              : "Location"}
+          </Badge>
+          <Badge
+            variant="outline"
+            className={
+              filters.rating !== "All Ratings"
+                ? "rounded-md border-secondary bg-secondary/10 text-secondary"
+                : "rounded-md text-muted-foreground"
+            }
+          >
+            {filters.rating !== "All Ratings" ? filters.rating : "Ratings"}
+          </Badge>
+          <Badge
+            variant="outline"
+            className={
+              filters.status !== "All Status"
+                ? "rounded-md border-secondary bg-secondary/10 text-secondary"
+                : "rounded-md text-muted-foreground"
+            }
+          >
+            {filters.status !== "All Status" ? filters.status : "Status"}
+          </Badge>
         </div>
       </div>
 
-      <div className="space-y-4 rounded-xl border p-4">
+      <div className="space-y-4 rounded-md border p-4 bg-card">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search..." className="pl-9" />
+          <Input
+            value={filters.query}
+            onChange={(e) => onChange({ ...filters, query: e.target.value })}
+            placeholder="Search in category..."
+            className="pl-9 bg-transparent rounded-md"
+          />
         </div>
 
-        <FilterGroup title="Sub Categories">
-          <CheckList items={subCategories} prefix="sub" />
-        </FilterGroup>
-        <FilterGroup title="Location">
-          <CheckList items={locations} prefix="loc" />
-        </FilterGroup>
+        {subCategoryOptions.length > 0 && (
+          <FilterGroup title="Sub Categories">
+            <ul className="space-y-2">
+              {subCategoryOptions.map((item, i) => {
+                const checked = filters.subCategories.includes(item.label);
+                return (
+                  <li
+                    key={item.label}
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`sub-${i}`}
+                        checked={checked}
+                        onCheckedChange={() =>
+                          toggleItem("subCategories", item.label)
+                        }
+                      />
+                      <Label
+                        htmlFor={`sub-${i}`}
+                        className="text-sm font-normal cursor-pointer"
+                      >
+                        {item.label}
+                      </Label>
+                    </div>
+                    {item.count !== undefined && (
+                      <span className="text-xs text-muted-foreground">
+                        {item.count}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </FilterGroup>
+        )}
+
+        {locationOptions.length > 0 && (
+          <FilterGroup title="Location">
+            <ul className="space-y-2">
+              {locationOptions.map((item, i) => {
+                const checked = filters.locations.includes(item.label);
+                return (
+                  <li
+                    key={item.label}
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`loc-${i}`}
+                        checked={checked}
+                        onCheckedChange={() =>
+                          toggleItem("locations", item.label)
+                        }
+                      />
+                      <Label
+                        htmlFor={`loc-${i}`}
+                        className="text-sm font-normal cursor-pointer"
+                      >
+                        {item.label}
+                      </Label>
+                    </div>
+                    {item.count !== undefined && (
+                      <span className="text-xs text-muted-foreground">
+                        {item.count}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </FilterGroup>
+        )}
+
         <FilterGroup title="Ratings">
-          <RadioList items={ratings} name="rating" />
-        </FilterGroup>
-        <FilterGroup title="Status">
-          <RadioList items={statuses} name="status" />
+          <RadioGroup
+            value={filters.rating}
+            onValueChange={(val) => onChange({ ...filters, rating: val })}
+            className="space-y-2"
+          >
+            {RATINGS.map((item, i) => (
+              <div key={item} className="flex items-center gap-2">
+                <RadioGroupItem value={item} id={`rating-${i}`} />
+                <Label
+                  htmlFor={`rating-${i}`}
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  {item}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
         </FilterGroup>
 
-        <Button variant="outline" className="w-full">Reset Filter</Button>
+        <FilterGroup title="Status">
+          <RadioGroup
+            value={filters.status}
+            onValueChange={(val) => onChange({ ...filters, status: val })}
+            className="space-y-2"
+          >
+            {STATUSES.map((item, i) => (
+              <div key={item} className="flex items-center gap-2">
+                <RadioGroupItem value={item} id={`status-${i}`} />
+                <Label
+                  htmlFor={`status-${i}`}
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  {item}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
+        </FilterGroup>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onReset}
+          disabled={!hasActive}
+          className="w-full rounded-md"
+        >
+          Reset Filter
+        </Button>
       </div>
     </aside>
   );

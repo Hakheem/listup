@@ -1,12 +1,13 @@
 import React from "react";
 import Link from "next/link";
-import { MapPin, Globe } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/general/RatingStars";
 
 export interface BusinessItem {
   id: string;
   initials: string;
+  image?: string;
   name: string;
   category: string;
   rating: number;
@@ -16,6 +17,7 @@ export interface BusinessItem {
   phone: string;
   website: string;
   verified?: boolean;
+  featured?: boolean;
 }
 
 interface BusinessCardProps {
@@ -27,15 +29,32 @@ export function BusinessCard({ business, href }: BusinessCardProps) {
   return (
     <div className="bg-card rounded-2xl border border-border p-5 flex flex-col justify-between shadow-2xs hover:shadow-lg hover:border-secondary/60 transition-all group">
       <div>
-        {/* Header: Initials Avatar only */}
+        {/* Header: Listing Image or Initials Fallback */}
         <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground font-bold text-lg flex items-center justify-center shrink-0 shadow-2xs">
-            {business.initials}
-          </div>
+          {business.image ? (
+            <div className="relative w-12 h-12 rounded-md overflow-hidden border border-border shrink-0 shadow-2xs bg-muted">
+              <Image
+                src={business.image}
+                alt={business.name}
+                fill
+                sizes="48px"
+                className="object-cover"
+              />
+            </div>
+          ) : (
+            <div className="w-12 h-12 rounded-md bg-gradient-to-br from-primary to-secondary text-primary-foreground font-bold text-lg flex items-center justify-center shrink-0 shadow-2xs">
+              {business.initials}
+            </div>
+          )}
+          {business.featured && (
+            <span className="rounded-md bg-secondary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-secondary">
+              Featured
+            </span>
+          )}
         </div>
 
         {/* Category badge above the name */}
-        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent text-primary text-xs font-semibold border border-primary/10 mb-2">
+        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-primary text-xs font-semibold border border-primary/10 mb-2">
           <span>{business.category}</span>
         </div>
 
@@ -99,30 +118,14 @@ export function BusinessCard({ business, href }: BusinessCardProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <a
-            href={`https://maps.google.com/?q=${encodeURIComponent(business.location)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full"
+        <Link href={href ?? `#business-${business.id}`} className="block w-full">
+          <Button
+            size="sm"
+            className="w-full rounded-md text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full text-xs font-medium border-border hover:border-primary hover:text-primary"
-            >
-              Get Direction
-            </Button>
-          </a>
-          <Link href={href ?? `#business-${business.id}`} className="w-full">
-            <Button
-              size="sm"
-              className="w-full text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
-            >
-              View Profile
-            </Button>
-          </Link>
-        </div>
+            View Profile
+          </Button>
+        </Link>
       </div>
     </div>
   );

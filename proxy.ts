@@ -172,6 +172,19 @@ export async function proxy(req: NextRequest) {
   }
 
   // ------------------------------------------------------------------
+  // 5b. Non-user roles (business_owner, admin) landing on "/" → their dashboard
+  // ------------------------------------------------------------------
+  if (
+    user &&
+    user.otpVerified &&
+    user.onboardingDone &&
+    user.role !== "user" &&
+    pathname === "/"
+  ) {
+    return NextResponse.redirect(new URL(roleHome(user.role), req.url));
+  }
+
+  // ------------------------------------------------------------------
   // 6. Public routes: allow everyone through
   // ------------------------------------------------------------------
   if (isPublic(pathname)) {

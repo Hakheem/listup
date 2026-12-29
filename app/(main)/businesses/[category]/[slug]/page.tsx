@@ -9,8 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BusinessContactCard } from "@/components/general/BusinessContactCard";
 import { BusinessListingCard } from "@/components/general/BusinessListingCard";
 import { RatingStars } from "@/components/general/RatingStars";
-import { businesses } from "@/lib/data/businesses";
+import { getDirectoryListings } from "@/lib/data/directory";
 import { BusinessMap } from "@/components/general/BusinessMap";
+import { BusinessReviewsInteractive } from "@/components/general/BusinessReviewsInteractive";
+import { BusinessViewTracker } from "@/components/general/BusinessViewTracker";
+
+export const dynamic = "force-dynamic";
 
 const tabStyle = "data-active:text-secondary data-active:font-semibold after:bg-secondary hover:text-secondary";
 const sectionTitle = "border-l-4 border-secondary pl-3 text-base font-semibold text-primary";
@@ -22,9 +26,10 @@ export default async function BusinessProfilePage({
   params: Promise<{ category: string; slug: string }>;
 }) {
   const { category, slug } = await params;
-  const business = businesses.find(
-    (b) => b.categorySlug === category && b.slug === slug,
-  );
+  const categoryListings = await getDirectoryListings({ categorySlug: category });
+  const business =
+    categoryListings.find((b) => b.slug === slug || b.id === slug) ??
+    (await getDirectoryListings()).find((b) => b.slug === slug || b.id === slug);
   if (!business) notFound();
 
   const address = business.address ?? business.location;
@@ -33,12 +38,13 @@ export default async function BusinessProfilePage({
   const services = business.services ?? [];
   const reviews = business.reviews ?? [];
   const gallery = business.gallery ?? [];
-  const similar = businesses
-    .filter((b) => b.categorySlug === category && b.slug !== slug)
+  const similar = categoryListings
+    .filter((b) => b.id !== business.id && b.slug !== slug)
     .slice(0, 4);
 
   return (
     <section>
+      <BusinessViewTracker businessId={business.id} />
       {/* Banner */}
       <div className="relative h-56 w-full overflow-hidden bg-muted sm:h-72">
         {business.banner && (
@@ -97,9 +103,27 @@ export default async function BusinessProfilePage({
     </div>
 
     <div className="flex gap-2 sm:pt-14">
-      <Button variant="outline" size="sm">Directions</Button>
-      <Button variant="outline" size="sm">WhatsApp</Button>
-      <Button size="sm">Website</Button>
+      <a
+        href={`https://maps.google.com/?q=${encodeURIComponent(business.location)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Button variant="outline" size="sm" className="rounded-md">Directions</Button>
+      </a>
+      <a
+        href={`https://wa.me/${business.phone.replace(/\D/g, "")}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Button variant="outline" size="sm" className="rounded-md">WhatsApp</Button>
+      </a>
+      <a
+        href={business.website.startsWith("http") ? business.website : `https://${business.website}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Button size="sm" className="rounded-md">Website</Button>
+      </a>
     </div>
   </div>
 </Container>
@@ -194,81 +218,13 @@ export default async function BusinessProfilePage({
               </TabsContent>
 
               <TabsContent value="reviews" className="mt-6 space-y-6">
-                <div className={card}>
-                  <h2 className={sectionTitle}>Customer Reviews</h2>
-                  <div className="mt-5 grid gap-6 sm:grid-cols-[160px_1fr] sm:items-center">
-                    <div className="text-center">
-                      <p className="text-5xl font-bold text-primary">
-                        {business.rating.toFixed(1)}
-                      </p>
-                      <div className="mt-2 flex justify-center">
-                        <RatingStars rating={business.rating} />
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {business.reviewsCount} reviews
-                      </p>
-                    </div>
-                    <ul className="space-y-2">
-                      {(business.ratingBreakdown ?? []).map((pct, i) => (
-                        <li key={i} className="flex items-center gap-3 text-xs">
-                          <span className="w-8 text-muted-foreground">
-                            {5 - i} ★
-                          </span>
-                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full rounded-full bg-amber-400"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                          <span className="w-8 text-right text-muted-foreground">
-                            {pct}%
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-primary">
-                      Share your experience
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Help others by reviewing {business.name}.
-                    </p>
-                  </div>
-                  <Button size="sm">Write a Review</Button>
-                </div>
-
-                <ul className="space-y-4">
-                  {reviews.map((r) => (
-                    <li key={r.id} className="rounded-xl border p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex size-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-primary">
-                            {r.author.charAt(0)}
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-primary">
-                              {r.author}
-                            </p>
-                            <RatingStars
-                              rating={r.rating}
-                              className="size-3.5"
-                            />
-                          </div>
-                        </div>
-                        <span className="text-xs text-muted-foreground">
-                          {r.date}
-                        </span>
-                      </div>
-                      <p className="mt-3 text-sm leading-relaxed text-primary/80">
-                        {r.text}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                <BusinessReviewsInteractive
+                  businessId={business.id}
+                  businessName={business.name}
+                  initialReviews={reviews}
+                  initialRating={business.rating}
+                  initialReviewsCount={business.reviewsCount}
+                />
               </TabsContent>
 
               <TabsContent value="gallery" className="mt-6">

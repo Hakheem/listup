@@ -153,7 +153,7 @@ export function AuthForm({ initialTab = "signin" }: AuthFormProps) {
     if (activeTab === "signup") {
       // Temporarily store the password so the user can be signed in after OTP verification.
       try {
-        sessionStorage.setItem("listup_pending_pass", password);
+        sessionStorage.setItem("biznamtaani", password);
       } catch {}
 
       const { error } = await authClient.signUp.email({
@@ -330,7 +330,7 @@ export function AuthForm({ initialTab = "signin" }: AuthFormProps) {
             <p className="text-xs sm:text-sm text-muted-foreground">
               {activeTab === "signin"
                 ? "Enter your credentials below to access your business dashboard."
-                : "Fill in your details below to get started with Listup."}
+                : "Fill in your details below to get started with BiznaMtaani."}
             </p>
           </div>
 

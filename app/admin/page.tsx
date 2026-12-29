@@ -1,12 +1,9 @@
-import React from "react";
+import AdminDashboardClient from "@/components/admin/AdminDashboardClient";
+import { getAdminDashboardData } from "@/app/actions/admin";
 
-export default function AdminPage() {
-  return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">Admin Overview</h1>
-      <p className="text-muted-foreground text-sm">
-        Welcome to the Listup administration dashboard. Manage users, listings, and platform settings.
-      </p>
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  const initialData = await getAdminDashboardData();
+  return <AdminDashboardClient initialData={initialData} />;
 }

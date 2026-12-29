@@ -34,6 +34,7 @@ interface RoleCard {
   description: string;
   icon: React.ComponentType<{ className?: string }>;
   accentColor: string;
+  comingSoon?: boolean;
 }
 
 const ROLES: RoleCard[] = [
@@ -52,6 +53,7 @@ const ROLES: RoleCard[] = [
     description: "Showcase my credentials, build trust with verified clients, and offer consulting or services.",
     icon: GraduationCap,
     accentColor: "border-emerald-600 hover:border-emerald-600 hover:bg-emerald-50/50",
+    comingSoon: true,
   },
   {
     id: "employer",
@@ -60,6 +62,7 @@ const ROLES: RoleCard[] = [
     description: "Post job openings, discover vetted professionals, and recruit top Kenyan talent.",
     icon: Briefcase,
     accentColor: "border-indigo-600 hover:border-indigo-600 hover:bg-indigo-50/50",
+    comingSoon: true,
   },
   {
     id: "job_seeker",
@@ -68,6 +71,7 @@ const ROLES: RoleCard[] = [
     description: "Browse verified vacancies, apply to companies, and connect with recruiting managers.",
     icon: Search,
     accentColor: "border-amber-600 hover:border-amber-600 hover:bg-amber-50/50",
+    comingSoon: true,
   },
   {
     id: "customer",
@@ -76,6 +80,7 @@ const ROLES: RoleCard[] = [
     description: "Find trusted local businesses, compare prices, read genuine reviews, and request quotes.",
     icon: ShoppingBag,
     accentColor: "border-sky-600 hover:border-sky-600 hover:bg-sky-50/50",
+    comingSoon: true,
   },
   {
     id: "user",
@@ -84,6 +89,7 @@ const ROLES: RoleCard[] = [
     description: "Explore directories across all 47 counties, bookmark favorites, and stay informed.",
     icon: Compass,
     accentColor: "border-slate-500 hover:border-slate-500 hover:bg-slate-50/80",
+    comingSoon: true,
   },
 ];
 
@@ -97,7 +103,8 @@ export default function OnboardingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSelectRole = (role: RoleOption) => {
+  const handleSelectRole = (role: RoleOption, disabled?: boolean) => {
+    if (disabled) return;
     setSelectedRole(role);
     setError(null);
   };
@@ -153,7 +160,7 @@ export default function OnboardingPage() {
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          {step === 1 ? "What brings you to Listup?" : "Tell us a bit more about yourself"}
+          {step === 1 ? "What brings you to BiznaMtaani?" : "Tell us a bit more about yourself"}
         </h1>
 
         <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
@@ -178,24 +185,41 @@ export default function OnboardingPage() {
             {ROLES.map((role) => {
               const Icon = role.icon;
               const isSelected = selectedRole === role.id;
+              const isDisabled = Boolean(role.comingSoon);
 
               return (
                 <div
                   key={role.id}
-                  onClick={() => handleSelectRole(role.id)}
+                  onClick={() => handleSelectRole(role.id, isDisabled)}
+                  aria-disabled={isDisabled}
+                  title={
+                    isDisabled
+                      ? `${role.title} is coming soon. Only Business Owner accounts are currently active.`
+                      : undefined
+                  }
                   className={cn(
-                    "cursor-pointer rounded-2xl p-6 transition-all border-2 bg-white flex flex-col justify-between relative shadow-xs hover:shadow-md",
-                    isSelected
+                    "group rounded-2xl p-6 transition-all border-2 bg-white flex flex-col justify-between relative shadow-xs overflow-hidden",
+                    isDisabled
+                      ? "cursor-not-allowed border-slate-200/80 bg-slate-50/70 opacity-75"
+                      : "cursor-pointer hover:shadow-md",
+                    !isDisabled && isSelected
                       ? "border-[#003f88] ring-2 ring-[#003f88]/20 bg-blue-50/20"
-                      : "border-slate-200 hover:border-slate-300"
+                      : !isDisabled && "border-slate-200 hover:border-slate-300"
                   )}
                 >
+                  {isDisabled && (
+                    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-white/45 backdrop-blur-[1px]">
+                      <span className="rounded-full border border-slate-300 bg-white/95 px-3.5 py-1 text-xs font-bold tracking-wide text-slate-700 shadow-sm">
+                        Coming Soon
+                      </span>
+                    </div>
+                  )}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div
                         className={cn(
                           "w-11 h-11 rounded-xl flex items-center justify-center transition-colors",
-                          isSelected
+                          isSelected && !isDisabled
                             ? "bg-[#003f88] text-white"
                             : "bg-slate-100 text-slate-700"
                         )}
@@ -213,10 +237,20 @@ export default function OnboardingPage() {
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
-                    <span className={isSelected ? "text-[#003f88]" : "text-slate-400"}>
-                      {isSelected ? "Selected" : "Select Role"}
+                    <span
+                      className={
+                        isDisabled
+                          ? "text-slate-400"
+                          : isSelected
+                          ? "text-[#003f88]"
+                          : "text-slate-400"
+                      }
+                    >
+                      {isDisabled ? "Coming soon" : isSelected ? "Selected" : "Select Role"}
                     </span>
-                    {isSelected && <CheckCircle2 className="w-4 h-4 text-[#003f88]" />}
+                    {isSelected && !isDisabled && (
+                      <CheckCircle2 className="w-4 h-4 text-[#003f88]" />
+                    )}
                   </div>
                 </div>
               );

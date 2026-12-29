@@ -3,6 +3,9 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { roleHome } from "@/proxy";
 
+// Active roles during business-listings-only phase (other roles remain in schema)
+const ACTIVE_ONBOARDING_ROLES = ["business_owner"] as const;
+
 const ALLOWED_ROLES = [
   "customer",
   "business_owner",
@@ -29,12 +32,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!ACTIVE_ONBOARDING_ROLES.includes(role)) {
+      return NextResponse.json(
+        { error: "This role is coming soon. Only Business Owner onboarding is currently active." },
+        { status: 400 }
+      );
+    }
+
     // Update user role and mark onboarding completed
     const updatedUser = await prisma.user.update({
       where: { id: session.user.id },
       data: {
         role,
         onboardingDone: true,
+      },
+    });
+
+    const nameParts = (updatedUser.name || "Owner").trim().split(/\s+/);
+    await prisma.workspaceSettings.upsert({
+      where: { userId: updatedUser.id },
+      update: {
+        ...(answers?.detail1 ? { studioName: String(answers.detail1).trim() } : {}),
+        ...(answers?.detail2 ? { location: String(answers.detail2).trim() } : {}),
+      },
+      create: {
+        userId: updatedUser.id,
+        ownerFirstName: nameParts[0] || "Owner",
+        ownerLastName: nameParts.length > 1 ? nameParts.slice(1).join(" ") : "",
+        studioName: answers?.detail1
+          ? String(answers.detail1).trim()
+          : updatedUser.name || "My Business",
+        email: updatedUser.email,
+        location: answers?.detail2
+          ? String(answers.detail2).trim()
+          : "Nairobi, Kenya",
       },
     });
 

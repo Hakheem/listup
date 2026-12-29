@@ -161,7 +161,7 @@ const ContactPage = () => {
   return (
     <div>
       {/* Hero Banner */}
-      <section className="bg-linear-to-b from-primary/15 to-transparent py-16 md:py-20">
+      <section className="bg-linear-to-b from-secondary/10 to-transparent py-16 md:py-20">
         <Container>
           <div className="flex flex-col items-center text-center max-w-2xl mx-auto gap-3">
             <h1 className="text-3xl md:text-4xl font-semibold text-primary">
@@ -191,7 +191,7 @@ const ContactPage = () => {
               <div className="space-y-6 flex flex-col">
                 {/* Email */}
                 <div className="flex items-start gap-4">
-                  <div className="bg-primary/15 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
+                  <div className="bg-secondary/20 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
                     <Mail className="size-4" />
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -199,17 +199,17 @@ const ContactPage = () => {
                       Email
                     </p>
                     <a
-                      href="mailto:hello@listup.co.ke"
+                      href="mailto:support@biznamtaani.co.ke"
                       className="text-sm font-medium hover:text-primary transition-colors"
                     >
-                      hello@listup.co.ke
+                     support@biznamtaani.co.ke
                     </a>
                   </div>
                 </div>
 
                 {/* Phone Number */}
                 <div className="flex items-start gap-4">
-                  <div className="bg-primary/15 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
+                  <div className="bg-secondary/20 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
                     <Phone className="size-4" />
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -217,17 +217,17 @@ const ContactPage = () => {
                       Phone
                     </p>
                     <a
-                      href="tel:+254769531724"
+                      href="tel:+254719991326"
                       className="text-sm font-medium hover:text-primary transition-colors"
                     >
-                      +254 769 531 724
+                      +254 719991326
                     </a>
                   </div>
                 </div>
 
                 {/* Location */}
                 <div className="flex items-start gap-4">
-                  <div className="bg-primary/15 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
+                  <div className="bg-secondary/20 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
                     <MapPin className="size-4" />
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -240,7 +240,7 @@ const ContactPage = () => {
 
                 {/* Support Hours */}
                 <div className="flex items-start gap-4">
-                  <div className="bg-primary/15 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
+                  <div className="bg-secondary/20 text-primary p-2.5 rounded-lg flex items-center justify-center shrink-0">
                     <Clock className="size-4" />
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -255,14 +255,14 @@ const ContactPage = () => {
             </div>
 
             {/* Right Column: Send an Enquiry Card */}
-            <div className="md:col-span-2 bg-card rounded-xl p-6 md:p-8 shadow-md">
+            <div className="md:col-span-2 bg-card rounded-xl p-6 md:p-8 shadow-sm">
               <h2 className="text-xl font-semibold mb-6">Send an Enquiry</h2>
 
               {submittedSuccess && (
                 <div className="mb-5 flex items-center gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400 animate-in fade-in duration-200">
                   <CheckCircle2 className="size-4 shrink-0" />
                   <span>
-                    Enquiry sent! We&apos;ll get back to you during support
+                    Enquiry sent. We&apos;ll get back to you during support
                     hours.
                   </span>
                 </div>
@@ -359,7 +359,7 @@ const ContactPage = () => {
                       id="email"
                       name="email"
                       type="email"
-                      placeholder="hello@listup.co.ke"
+                      placeholder="hello@biznamtaani.co.ke"
                       value={formData.email}
                       onChange={handleChange}
                       onBlur={handleBlur}

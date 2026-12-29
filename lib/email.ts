@@ -40,9 +40,9 @@ interface SendOTPOptions {
 }
 
 const subjectMap: Record<SendOTPOptions["type"], string> = {
-  "email-verification": "Verify your Listup account",
-  "sign-in": "Your Listup sign-in code",
-  "forget-password": "Reset your Listup password",
+  "email-verification": "Verify your BiznaMtaani account",
+  "sign-in": "Your BiznaMtaani sign-in code",
+  "forget-password": "Reset your BiznaMtaani password",
   "change-email": "Confirm your new email address",
 };
 
@@ -55,7 +55,7 @@ const headingMap: Record<SendOTPOptions["type"], string> = {
 
 const bodyMap: Record<SendOTPOptions["type"], string> = {
   "email-verification":
-    "Use the code below to verify your email and activate your Listup account.",
+    "Use the code below to verify your email and activate your BiznaMtaani account.",
   "sign-in":
     "Use the code below to complete your sign-in. It expires in 10 minutes.",
   "forget-password":
@@ -81,7 +81,7 @@ async function sendViaResend({
   const fromAddress =
     process.env.RESEND_FROM ??
     process.env.SMTP_FROM ??
-    "Listup <onboarding@resend.dev>";
+    "BiznaMtaani <onboarding@resend.dev>";
 
   console.log(`[Email] Attempting delivery via Resend HTTP API to ${to} (from ${fromAddress})...`);
 
@@ -135,7 +135,7 @@ async function sendViaSMTP({
   }
 
   // Ensure clean "Display Name <email@domain.com>" format without duplicate brackets
-  const from = rawFrom.includes("<") ? rawFrom : `"Listup" <${rawFrom}>`;
+  const from = rawFrom.includes("<") ? rawFrom : `"BiznaMtaani" <${rawFrom}>`;
   const transport = getTransporter();
 
   console.log(
@@ -199,7 +199,7 @@ export async function sendOTPEmail({ to, otp, type }: SendOTPOptions) {
           <tr>
             <td style="background:#f8fafc;padding:20px 40px;border-top:1px solid #e2e8f0;text-align:center;">
               <p style="margin:0;font-size:11px;color:#cbd5e1;">
-                &copy; ${new Date().getFullYear()} Listup &mdash; Kenya&apos;s Business Directory
+                &copy; ${new Date().getFullYear()} BiznaMtaani &mdash; Kenya&apos;s Business Directory
               </p>
             </td>
           </tr>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { BadgeCheck, Globe, MapPin, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Business } from "@/lib/data/businesses";
@@ -7,14 +8,21 @@ export function BusinessListingCard({ business, href }: { business: Business; hr
   const website = business.website.startsWith("http")
     ? business.website
     : `https://${business.website}`;
+  const thumb = business.logo || business.banner;
 
   return (
     <div className="flex min-w-0 flex-col gap-4 rounded-lg border-[0.5px] bg-card p-4 shadow-2xs transition-all hover:border-secondary/60 hover:shadow-lg">
       {/* Logo + tag, name, tagline, rating */}
       <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-primary to-secondary text-sm font-bold text-primary-foreground">
-          {business.initials}
-        </div>
+        {thumb ? (
+          <div className="relative size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+            <Image src={thumb} alt={business.name} fill sizes="40px" className="object-cover" />
+          </div>
+        ) : (
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-primary to-secondary text-sm font-bold text-primary-foreground">
+            {business.initials}
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
           {business.tag && (
@@ -66,18 +74,9 @@ export function BusinessListingCard({ business, href }: { business: Business; hr
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <a
-            href={`https://maps.google.com/?q=${encodeURIComponent(business.location)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Button variant="outline" size="sm" className="w-full text-xs">Get Direction</Button>
-          </a>
-          <Link href={href}>
-            <Button size="sm" className="w-full text-xs font-semibold">View Profile</Button>
-          </Link>
-        </div>
+        <Link href={href} className="block w-full">
+          <Button size="sm" className="w-full rounded-md text-xs font-semibold">View Profile</Button>
+        </Link>
       </div>
     
   );

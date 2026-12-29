@@ -22,6 +22,52 @@ enum UserRole {
   admin
 }
 
+enum BusinessStatus {
+  published
+  pending
+  inactive
+}
+
+enum MonogramStyle {
+  serif
+  bold
+  icon
+}
+
+enum PricingMethod {
+  starting_from
+  fixed
+  range
+  quotation
+}
+
+enum EnquiryStatus {
+  new
+  in_progress
+  resolved
+}
+
+enum ReviewStatus {
+  awaiting_reply
+  flagged
+  published
+}
+
+enum ActivityTone {
+  green
+  blue
+  cyan
+  amber
+}
+
+enum ActivityIcon {
+  check
+  store
+  message
+  clock
+  info
+}
+
 // ---------------------------------------------------------------------------
 // Core Auth Tables 
 // ---------------------------------------------------------------------------
@@ -44,8 +90,15 @@ model User {
   /// True once the user has completed the onboarding wizard and chosen a role.
   onboardingDone Boolean  @default(false)
 
-  sessions      Session[]
-  accounts      Account[]
+  sessions          Session[]
+  accounts          Account[]
+  businesses        Business[]
+  workspaceSettings WorkspaceSettings?
+  activities        WorkspaceActivity[]
+  notifications     Notification[]
+  billingRecords    BillingRecord[]
+  supportTickets    SupportTicket[]
+  serviceRequests   ServiceRequest[]
 
   @@map("user")
 }
@@ -94,5 +147,237 @@ model Verification {
   updatedAt  DateTime? @updatedAt
 
   @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Business Dashboard & Directory Tables
+// ---------------------------------------------------------------------------
+
+model WorkspaceSettings {
+  id                       String   @id @default(uuid())
+  userId                   String   @unique
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ownerFirstName           String   @default("")
+  ownerLastName            String?
+  studioName               String   @default("")
+  email                    String   @default("")
+  phone                    String   @default("")
+  location                 String   @default("Nairobi, Kenya")
+  avatarUrl                String?
+  emailAlerts              Boolean  @default(true)
+  enquiryAlerts            Boolean  @default(true)
+  weeklyDigest             Boolean  @default(true)
+  plan                     String   @default("Free trial")
+  billingCycle             String   @default("annual")
+  paystackCustomerCode     String?
+  paystackSubscriptionCode String?
+  paystackPlanCode         String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@map("workspace_settings")
+}
+
+model Business {
+  id             String            @id @default(uuid())
+  ownerId        String
+  owner          User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String?
+  slogan         String?
+  category       String
+  subCategory    String?
+  location       String
+  county         String?
+  subCounty      String?
+  address        String?
+  status         BusinessStatus    @default(pending)
+  featured       Boolean           @default(false)
+  image          String            @default("/images/glow-beauty.jpg")
+  logoUrl        String?
+  monogram       String?
+  monogramStyle  MonogramStyle?    @default(bold)
+  views          Int               @default(0)
+  clicks         Int               @default(0)
+  enquiriesCount Int               @default(0)
+  footerNote     String?
+  phone          String            @default("")
+  whatsapp       String?
+  email          String            @default("")
+  website        String            @default("")
+  social         Json?
+  description    String            @default("")
+  hours          String            @default("")
+  hoursSchedule  Json?
+  gallery        Json?
+  services       BusinessService[]
+  tasks          ReadinessTask[]
+  enquiries      BusinessEnquiry[]
+  reviews        CustomerReview[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([slug])
+  @@map("business")
+}
+
+model BusinessService {
+  id            String        @id @default(uuid())
+  businessId    String
+  business      Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name          String
+  description   String        @default("")
+  pricingMethod PricingMethod @default(fixed)
+  price         String        @default("0")
+  maxPrice      String        @default("0")
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([businessId])
+  @@map("business_service")
+}
+
+model ReadinessTask {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  label      String
+  weight     Int      @default(15)
+  completed  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("readiness_task")
+}
+
+model BusinessEnquiry {
+  id              String        @id @default(uuid())
+  businessId      String
+  business        Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  referenceNumber String        @unique
+  senderName      String
+  initials        String
+  senderEmail     String
+  senderPhone     String        @default("")
+  subject         String
+  preview         String        @default("")
+  message         String
+  category        String        @default("")
+  companyName     String        @default("")
+  status          EnquiryStatus @default(new)
+  source          String        @default("Directory Listing")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([businessId])
+  @@index([status])
+  @@map("business_enquiry")
+}
+
+model CustomerReview {
+  id          String       @id @default(uuid())
+  businessId  String
+  business    Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  authorName  String
+  initials    String
+  avatarColor String       @default("#084b9a")
+  rating      Int          @default(5)
+  comment     String
+  status      ReviewStatus @default(awaiting_reply)
+  reply       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([businessId])
+  @@map("customer_review")
+}
+
+model WorkspaceActivity {
+  id         String       @id @default(uuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId String?
+  title      String
+  tone       ActivityTone @default(blue)
+  icon       ActivityIcon @default(info)
+  detail     String?
+  createdAt  DateTime     @default(now())
+
+  @@index([userId])
+  @@map("workspace_activity")
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@map("notification")
+}
+
+model BillingRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  description String
+  amount      String
+  status      String   @default("Paid")
+  plan        String?
+  cycle       String?
+  reference   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@map("billing_record")
+}
+
+model SupportTicket {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   String
+  message   String
+  status    String   @default("open")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("support_ticket")
+}
+
+model ServiceRequest {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services  String[]
+  notes     String?
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("service_request")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  name        String
+  description String   @default("")
+  image       String   @default("/images/categories/miscellaneous.png")
+  hidden      Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("category")
 }
 

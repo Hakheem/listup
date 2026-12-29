@@ -5,60 +5,18 @@ import { Button } from "@/components/ui/button";
 import { StatsCounter } from "@/components/general/StatsCounter";
 import { CategoryBar } from "@/components/general/CategoryBar";
 import { HowItWorksSteps } from "@/components/general/HowItWorksStep";
-import { BusinessCard, BusinessItem } from "@/components/general/BusinessCard";
+import { BusinessCard } from "@/components/general/BusinessCard";
 import { CountyCard, CountyItem } from "@/components/general/CountyCard";
 import {
   OwnBusinessBanner,
   DatabaseBanner,
 } from "@/components/general/CtaBanners";
 import { PricingSection } from "@/components/general/PricingSection";
-import { ArrowRight, Sparkles, MapPin, Building } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import FAQ from "@/components/general/FAQ";
+import { getFeaturedBusinesses, getHomeStats } from "@/lib/data/directory";
 
-// Featured Businesses Data
-const featuredBusinesses: BusinessItem[] = [
-  {
-    id: "1",
-    initials: "CS",
-    name: "Reliquef Eye Care Clinic",
-    category: "Eyewear, Optician, Health & Care",
-    rating: 4.9,
-    reviewsCount: 47,
-    description:
-      "Reliquef Eye Care is a full service optometrist clinic offering eye exams, prescription lenses, computerized testing, and personalized vision care.",
-    location: "Nairobi, Kenya",
-    phone: "+254 712 345 678",
-    website: "website.co.uk",
-    verified: true,
-  },
-  {
-    id: "2",
-    initials: "LA",
-    name: "Apex Legal Associates",
-    category: "Corporate Law, Tax & Commercial Litigation",
-    rating: 4.8,
-    reviewsCount: 89,
-    description:
-      "Premier legal consultancy providing strategic corporate and commercial advisory, compliance, real estate conveyancing, and dispute resolution across East Africa.",
-    location: "Mombasa, Kenya",
-    phone: "+254 722 987 654",
-    website: "website.co.ke",
-    verified: true,
-  },
-  {
-    id: "3",
-    initials: "TH",
-    name: "TechHub Cloud Solutions",
-    category: "Cloud Hosting, IT Support & DevOps",
-    rating: 5.0,
-    reviewsCount: 112,
-    description:
-      "Enterprise IT infrastructure, cyber security services, cloud migration and managed hosting solutions helping modern Kenyan companies operate seamlessly.",
-    location: "Kisumu, Kenya",
-    phone: "+254 733 456 789",
-    website: "website.com",
-    verified: true,
-  },
-];
+export const dynamic = "force-dynamic";
 
 // Kenyan Counties Data
 const counties: CountyItem[] = [
@@ -80,7 +38,12 @@ const counties: CountyItem[] = [
   { number: 16, name: "Embu", count: "1.8k" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [stats, featuredBusinesses] = await Promise.all([
+    getHomeStats(),
+    getFeaturedBusinesses(),
+  ]);
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* 1. HERO SECTION */}
@@ -134,15 +97,14 @@ export default function HomePage() {
       </section>
 
       {/* 2. STATS COUNTER BAR */}
-      <StatsCounter />
+      <StatsCounter stats={stats} />
 
       {/* 3. HOW IT WORKS SECTION */}
       <section id="how-it-works" className="py-20 rounded-b-3xl bg-background">
         <Container>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-4 border-b border-border/60">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-primary text-xs font-semibold mb-2">
-                {/* <Sparkles className="w-3.5 h-3.5 text-secondary" /> */}
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-accent text-primary text-xs font-semibold mb-2">
                 <span>Simple 4-Step Process</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
@@ -181,7 +143,7 @@ export default function HomePage() {
             </div>
 
             <Link
-              href="#businesses"
+              href="/businesses"
               className="inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:text-primary transition-colors shrink-0"
             >
               <span>See All</span>
@@ -190,8 +152,8 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredBusinesses.map((biz) => (
-              <BusinessCard key={biz.id} business={biz} />
+            {featuredBusinesses.slice(0, 3).map((biz) => (
+              <BusinessCard key={biz.id} business={biz} href={biz.href} />
             ))}
           </div>
         </Container>
@@ -238,7 +200,10 @@ export default function HomePage() {
       </section>
 
       {/* 7. PRICING SECTION */}
+      <div id='pricing' className="">
       <PricingSection />
+      </div>
+<FAQ/>
 
       {/* 8. PROMO CTA BANNER 2 */}
       <section className="py-16 bg-muted/40 ">
