@@ -1,40 +1,73 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import Link from "next/link";
 import {
   HardHat,
-  Sparkles,
   ShoppingBag,
   Scale,
   Server,
   GraduationCap,
-  Users,
   Truck,
   MoreHorizontal,
-  Mop,
+  Briefcase,
+  Utensils,
+  HeartPulse,
+  Home,
+  Car,
+  Sparkles,
+  Tag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface Category {
-  id: string;
+interface CategoryBarItem {
+  slug: string;
   name: string;
-  icon: React.ElementType;
 }
 
-const categories: Category[] = [
-  { id: "legal", name: "Legal", icon: Scale },
-  { id: "construction", name: "Construction", icon: HardHat },
-  { id: "education", name: "Education", icon: GraduationCap },
-  { id: "shopping", name: "Shopping", icon: ShoppingBag },
-  { id: "logistics", name: "Logistics", icon: Truck },
-  { id: "data-center", name: "Data Center", icon: Server },
-  { id: "cleaners", name: "Cleaners", icon: Mop },
-  { id: "leadership", name: "Leadership", icon: Users },
-  { id: "all", name: "See All", icon: MoreHorizontal },
+const ICON_BY_KEYWORD: Array<[RegExp, React.ElementType]> = [
+  [/legal|law/i, Scale],
+  [/construct|build/i, HardHat],
+  [/edu|school|college/i, GraduationCap],
+  [/shop|retail|fashion/i, ShoppingBag],
+  [/transport|logistic/i, Truck],
+  [/tech|it|data|software/i, Server],
+  [/food|restaur|hospital/i, Utensils],
+  [/health|well|medical|fit/i, HeartPulse],
+  [/home|clean|plumb/i, Home],
+  [/auto|car/i, Car],
+  [/beauty|spa|salon/i, Sparkles],
+  [/consult|business|market/i, Briefcase],
 ];
 
-export function CategoryBar() {
-  // const [selectedId, setSelectedId] = useState<string>("construction");
+function pickIcon(slugOrName: string): React.ElementType {
+  for (const [pattern, Icon] of ICON_BY_KEYWORD) {
+    if (pattern.test(slugOrName)) return Icon;
+  }
+  return Tag;
+}
+
+export function CategoryBar({
+  categories: dynamicCategories,
+}: {
+  categories?: CategoryBarItem[];
+}) {
+  const items = (dynamicCategories && dynamicCategories.length > 0
+    ? dynamicCategories.slice(0, 8)
+    : [
+        { slug: "legal", name: "Legal" },
+        { slug: "construction", name: "Construction" },
+        { slug: "education", name: "Education" },
+        { slug: "shopping", name: "Shopping" },
+        { slug: "transport", name: "Transport" },
+        { slug: "business-services", name: "Business Services" },
+        { slug: "home-services", name: "Home Services" },
+        { slug: "consulting", name: "Consulting" },
+      ]
+  ).map((c) => ({
+    ...c,
+    icon: pickIcon(`${c.slug} ${c.name}`),
+  }));
 
   return (
     <div className="w-full space-y-3">
@@ -43,36 +76,37 @@ export function CategoryBar() {
       </div>
       {/* Full width responsive grid spanning 100% of container */}
       <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2 sm:gap-2.5 w-full">
-        {categories.map((cat) => {
+        {items.map((cat) => {
           const Icon = cat.icon;
-          // const isSelected = selectedId === cat.id;
           return (
-            <button
-              key={cat.id}
-              // onClick={() => setSelectedId(cat.id)}
+            <Link
+              key={cat.slug}
+              href={`/businesses/${cat.slug}`}
               className={cn(
                 "flex flex-col items-center justify-center w-full py-3 px-2 rounded-lg transition-all border text-xs font-medium gap-2 backdrop-blur-xs",
-                // isSelected
-                //   ? "bg-primary/90 border-secondary text-primary-foreground shadow-md ring-1 ring-secondary"
-                //   : "bg-white/10 border-white/20 text-white/90 hover:bg-white/20 hover:border-white/40",
                 "bg-white/10 border-white/20 text-white/90 hover:bg-white/20 hover:border-white/40",
               )}
             >
-              <div
-                className={cn(
-                  "p-1.5 transition-colors",
-                  // isSelected ? " text-secondary-foreground" : " text-white",
-                  "text-white",
-                )}
-              >
+              <div className="p-1.5 text-white">
                 <Icon className="w-5 h-5" />
               </div>
               <span className="truncate w-full text-center text-[11px] sm:text-xs">
                 {cat.name}
               </span>
-            </button>
+            </Link>
           );
         })}
+        <Link
+          href="/businesses"
+          className="flex flex-col items-center justify-center w-full py-3 px-2 rounded-lg transition-all border text-xs font-medium gap-2 backdrop-blur-xs bg-white/10 border-white/20 text-white/90 hover:bg-white/20 hover:border-white/40"
+        >
+          <div className="p-1.5 text-white">
+            <MoreHorizontal className="w-5 h-5" />
+          </div>
+          <span className="truncate w-full text-center text-[11px] sm:text-xs">
+            See All
+          </span>
+        </Link>
       </div>
     </div>
   );

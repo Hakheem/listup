@@ -397,9 +397,7 @@ const FaqPage = () => {
         {/* Bottom CTA Banner */}
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors hover:bg-emerald-500/10">
           <div className="flex items-center gap-4">
-            <div className="bg-emerald-600 text-white p-3 rounded-xl flex items-center justify-center shrink-0">
-              <Sparkles className="size-5" />
-            </div>
+         
             <div className="flex flex-col gap-1">
               <h6 className="font-semibold">Can&apos;t find what you need?</h6>
               <p className="text-sm text-muted-foreground">

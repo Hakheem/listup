@@ -26,7 +26,7 @@ export async function updateEnquiryStatusAction(
     data: { status },
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
 }
 
 export async function deleteEnquiryAction(enquiryId: string): Promise<void> {
@@ -46,5 +46,5 @@ export async function deleteEnquiryAction(enquiryId: string): Promise<void> {
     where: { id: enquiryId },
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
 }

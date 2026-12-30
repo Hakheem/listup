@@ -48,6 +48,7 @@ import {
 import { Business, ReadinessTask } from '@/lib/data/types';
 
 interface AddBusinessWizardProps {
+  categoryNames?: string[];
   onCancel: () => void;
   onComplete: (business: Business, growthSupport: boolean, gapCount: number) => void;
 }
@@ -61,9 +62,13 @@ const STEPS = [
 ];
 
 export default function AddBusinessWizard({
+  categoryNames,
   onCancel,
   onComplete,
 }: AddBusinessWizardProps) {
+  const allCategoryNames = Array.from(
+    new Set([...(categoryNames ?? []), ...Object.keys(CATEGORY_SUBCATEGORIES)])
+  );
   const [step, setStep] = useState<number>(1);
   const [readinessSubView, setReadinessSubView] = useState<'questions' | 'results'>('questions');
 
@@ -660,7 +665,7 @@ export default function AddBusinessWizard({
                       className="h-10 w-full rounded-lg border border-[#d6dfe8] bg-white px-3 text-[13px] text-[#0f172a] focus:border-[#00aeef] focus:outline-none"
                     >
                       <option value="">Select Category</option>
-                      {Object.keys(CATEGORY_SUBCATEGORIES).map((cat) => (
+                      {allCategoryNames.map((cat) => (
                         <option key={cat} value={cat}>
                           {cat}
                         </option>
@@ -1383,7 +1388,6 @@ export default function AddBusinessWizard({
 
                     {/* Warm Peach Explanation Banner */}
                     <div className="flex items-start gap-3 rounded-xl border border-[#f2d0b6] bg-[#fef7f2] px-4 py-3.5">
-                      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#c2410c]" />
                       <div>
                         <p className="text-[12.5px] font-semibold text-[#9a3412]">
                           What happens if I continue with recommendations?
@@ -1555,7 +1559,6 @@ export default function AddBusinessWizard({
                 {/* Growth Support Included */}
                 {growthSupport && (
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#d7ebd9] bg-[#f1f8f2] px-4 py-3.5">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#2e7d32]" />
                     <div>
                       <p className="text-[12.5px] font-semibold text-[#1e4620]">
                         Growth support included

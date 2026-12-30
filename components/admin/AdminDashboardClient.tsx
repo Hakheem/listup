@@ -24,7 +24,33 @@ import {
   Eye,
   EyeOff,
   Star,
+  Wallet,
 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from "recharts";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { signOut } from "@/lib/auth-client";
 import type {
   AdminDashboardData,
@@ -50,7 +76,7 @@ import {
 import type { BusinessStatus } from "@/lib/data/types";
 import type { UserRole } from "@/lib/generated/prisma/client";
 
-type AdminTab = "overview" | "businesses" | "categories" | "users" | "support";
+type AdminTab = "overview" | "businesses" | "categories" | "users" | "finance" | "support";
 
 const STATUS_BADGE: Record<
   BusinessStatus,
@@ -102,6 +128,7 @@ export default function AdminDashboardClient({
   const [bizQuery, setBizQuery] = useState("");
   const [userQuery, setUserQuery] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -123,6 +150,39 @@ export default function AdminDashboardClient({
     }),
     [businesses, users, tickets, initialData.stats.totalEnquiries]
   );
+
+  const statusChartData = useMemo(
+    () => [
+      { name: "Published", value: stats.publishedBusinesses, color: "#16a34a" },
+      { name: "Pending", value: stats.pendingBusinesses, color: "#d97706" },
+      { name: "Paused", value: stats.inactiveBusinesses, color: "#64748b" },
+    ].filter((d) => d.value > 0),
+    [stats]
+  );
+
+  const topBusinessesChartData = useMemo(
+    () =>
+      [...businesses]
+        .sort((a, b) => b.views - a.views)
+        .slice(0, 6)
+        .map((b) => ({
+          name: b.name.length > 14 ? `${b.name.slice(0, 14)}…` : b.name,
+          views: b.views,
+          enquiries: b.enquiriesCount,
+        })),
+    [businesses]
+  );
+
+  const categoryChartData = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const b of businesses) {
+      counts.set(b.category, (counts.get(b.category) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([category, count]) => ({ category, count }));
+  }, [businesses]);
 
   const filteredBusinesses = useMemo(() => {
     const q = bizQuery.trim().toLowerCase();
@@ -336,6 +396,7 @@ export default function AdminDashboardClient({
       badge: categories.length,
     },
     { id: "users", label: "Users", icon: Users, badge: stats.totalUsers },
+    { id: "finance", label: "Finance", icon: Wallet },
     {
       id: "support",
       label: "Support & Requests",
@@ -431,7 +492,7 @@ export default function AdminDashboardClient({
           </div>
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setLogoutConfirmOpen(true)}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
@@ -565,6 +626,100 @@ export default function AdminDashboardClient({
                     {stats.totalEnquiries} customer enquiries total
                   </p>
                 </button>
+              </div>
+
+              {/* Overview Recharts Visualizations */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-5 rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <h2 className="text-[15.5px] font-semibold text-[#0f172a]">
+                    Listings by Status
+                  </h2>
+                  <p className="text-[12px] text-[#64748b] mb-3">
+                    {businesses.filter((b) => b.featured).length} featured · {stats.publishedBusinesses} published
+                  </p>
+                  <div className="h-[220px] w-full">
+                    {statusChartData.length === 0 ? (
+                      <div className="flex h-full items-center justify-center text-[13px] text-[#64748b]">
+                        No listings yet.
+                      </div>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={statusChartData}
+                            dataKey="value"
+                            nameKey="name"
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={52}
+                            outerRadius={80}
+                            paddingAngle={3}
+                          >
+                            {statusChartData.map((entry) => (
+                              <Cell key={entry.name} fill={entry.color} />
+                            ))}
+                          </Pie>
+                          <Tooltip />
+                          <Legend />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <h2 className="text-[15.5px] font-semibold text-[#0f172a]">
+                    Top Listings by Views &amp; Enquiries
+                  </h2>
+                  <p className="text-[12px] text-[#64748b] mb-3">
+                    Most visited businesses across the directory
+                  </p>
+                  <div className="h-[220px] w-full">
+                    {topBusinessesChartData.length === 0 ? (
+                      <div className="flex h-full items-center justify-center text-[13px] text-[#64748b]">
+                        No listing traffic yet.
+                      </div>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={topBusinessesChartData}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#eef2f6" />
+                          <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} />
+                          <YAxis tick={{ fontSize: 11, fill: "#64748b" }} />
+                          <Tooltip />
+                          <Legend />
+                          <Bar dataKey="views" name="Views" fill="#00449e" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="enquiries" name="Enquiries" fill="#00aeef" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-12 rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <h2 className="text-[15.5px] font-semibold text-[#0f172a]">
+                    Listings by Category
+                  </h2>
+                  <p className="text-[12px] text-[#64748b] mb-3">
+                    Top categories by number of registered businesses
+                  </p>
+                  <div className="h-[210px] w-full">
+                    {categoryChartData.length === 0 ? (
+                      <div className="flex h-full items-center justify-center text-[13px] text-[#64748b]">
+                        No categories populated yet.
+                      </div>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={categoryChartData}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#eef2f6" />
+                          <XAxis dataKey="category" tick={{ fontSize: 11.5, fill: "#64748b" }} />
+                          <YAxis allowDecimals={false} tick={{ fontSize: 11.5, fill: "#64748b" }} />
+                          <Tooltip />
+                          <Bar dataKey="count" name="Businesses" fill="#084b9a" radius={[6, 6, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Recent Pending Queue */}
@@ -1106,6 +1261,201 @@ export default function AdminDashboardClient({
             </div>
           )}
 
+          {activeTab === "finance" && (
+            <div className="space-y-6">
+              <div>
+                <h1 className="text-[20px] font-semibold text-[#0f172a]">
+                  Finance &amp; Subscriptions
+                </h1>
+                <p className="text-[13px] text-[#64748b]">
+                  Track Paystack subscription revenue, plan distribution, and billing transactions.
+                </p>
+              </div>
+
+              {/* Finance KPI Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <p className="text-[12.5px] font-medium text-[#64748b]">
+                    Total Revenue
+                  </p>
+                  <p className="mt-2 text-[28px] font-bold text-[#0f172a] tabular-nums">
+                    KES {initialData.finance.totalRevenueKes.toLocaleString("en-KE")}
+                  </p>
+                  <p className="mt-1 text-[12px] text-emerald-700 font-medium">
+                    Confirmed Paystack payments
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <p className="text-[12.5px] font-medium text-[#64748b]">
+                    Paid Transactions
+                  </p>
+                  <p className="mt-2 text-[28px] font-bold text-[#0f172a] tabular-nums">
+                    {initialData.finance.paidTransactions}
+                  </p>
+                  <p className="mt-1 text-[12px] text-[#64748b]">
+                    Completed checkouts
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <p className="text-[12.5px] font-medium text-[#64748b]">
+                    Active Paid Workspaces
+                  </p>
+                  <p className="mt-2 text-[28px] font-bold text-[#00449e] tabular-nums">
+                    {initialData.finance.activePaidSubscriptions}
+                  </p>
+                  <p className="mt-1 text-[12px] text-[#64748b]">
+                    Starter, Growth &amp; Business
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <p className="text-[12.5px] font-medium text-[#64748b]">
+                    Free Trial Workspaces
+                  </p>
+                  <p className="mt-2 text-[28px] font-bold text-amber-600 tabular-nums">
+                    {initialData.finance.freeTrialAccounts}
+                  </p>
+                  <p className="mt-1 text-[12px] text-[#64748b]">
+                    14-day trial accounts
+                  </p>
+                </div>
+              </div>
+
+              {/* Recharts Visualizations */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-7 rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <h2 className="text-[15.5px] font-semibold text-[#0f172a] mb-1">
+                    Monthly Revenue (KES)
+                  </h2>
+                  <p className="text-[12px] text-[#64748b] mb-4">
+                    Confirmed subscription payments over time
+                  </p>
+                  <div className="h-[260px] w-full">
+                    {initialData.finance.monthlyRevenue.length === 0 ? (
+                      <div className="flex h-full items-center justify-center text-[13px] text-[#64748b]">
+                        No paid transactions recorded yet.
+                      </div>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={initialData.finance.monthlyRevenue}>
+                          <defs>
+                            <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#00449e" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#00449e" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#eef2f6" />
+                          <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} />
+                          <YAxis tick={{ fontSize: 12, fill: "#64748b" }} />
+                          <Tooltip
+                            formatter={(val) => [
+                              `KES ${Number(val).toLocaleString("en-KE")}`,
+                              "Revenue",
+                            ]}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="revenue"
+                            stroke="#00449e"
+                            strokeWidth={2}
+                            fillOpacity={1}
+                            fill="url(#revGrad)"
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 rounded-xl border border-[#e6ecf2] bg-white p-5">
+                  <h2 className="text-[15.5px] font-semibold text-[#0f172a] mb-1">
+                    Revenue by Plan (KES)
+                  </h2>
+                  <p className="text-[12px] text-[#64748b] mb-4">
+                    Breakdown across Starter, Growth, and Business
+                  </p>
+                  <div className="h-[260px] w-full">
+                    {initialData.finance.planBreakdown.length === 0 ? (
+                      <div className="flex h-full items-center justify-center text-[13px] text-[#64748b]">
+                        No plan revenue data yet.
+                      </div>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={initialData.finance.planBreakdown}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#eef2f6" />
+                          <XAxis dataKey="plan" tick={{ fontSize: 12, fill: "#64748b" }} />
+                          <YAxis tick={{ fontSize: 12, fill: "#64748b" }} />
+                          <Tooltip
+                            formatter={(val) => [
+                              `KES ${Number(val).toLocaleString("en-KE")}`,
+                              "Revenue",
+                            ]}
+                          />
+                          <Bar dataKey="revenue" fill="#00aeef" radius={[6, 6, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Transactions Table */}
+              <div className="overflow-x-auto rounded-xl border border-[#e6ecf2] bg-white">
+                <div className="px-5 py-4 border-b border-[#e6ecf2]">
+                  <h2 className="text-[15.5px] font-semibold text-[#0f172a]">
+                    Billing Transactions ({initialData.finance.transactions.length})
+                  </h2>
+                </div>
+                <table className="w-full text-left text-[13px]">
+                  <thead className="border-b border-[#e6ecf2] bg-[#f8fafc] text-[11.5px] font-semibold uppercase tracking-wider text-[#64748b]">
+                    <tr>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3">Customer</th>
+                      <th className="px-4 py-3">Plan &amp; Cycle</th>
+                      <th className="px-4 py-3">Reference</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f1f5f9]">
+                    {initialData.finance.transactions.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-8 text-center text-[#64748b]">
+                          No billing transactions yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      initialData.finance.transactions.map((tx) => (
+                        <tr key={tx.id} className="hover:bg-[#f9fbfd]">
+                          <td className="px-4 py-3 text-[#475569] whitespace-nowrap">
+                            {tx.createdAt}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-[#0f172a]">{tx.userName}</p>
+                            <p className="text-[11.5px] text-[#64748b]">{tx.userEmail}</p>
+                          </td>
+                          <td className="px-4 py-3 text-[#0f172a]">
+                            {tx.description}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[11.5px] text-[#64748b]">
+                            {tx.reference || "—"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                              {tx.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right font-semibold text-[#0f172a] tabular-nums whitespace-nowrap">
+                            {tx.amount}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {activeTab === "support" && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Support Tickets */}
@@ -1161,7 +1511,6 @@ export default function AdminDashboardClient({
               {/* Growth Service Requests */}
               <div className="rounded-xl border border-[#e6ecf2] bg-white p-5 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#00449e]" />
                   <h2 className="text-[16px] font-semibold text-[#0f172a]">
                     Growth Service Requests ({serviceRequests.length})
                   </h2>
@@ -1221,6 +1570,26 @@ export default function AdminDashboardClient({
           )}
         </main>
       </div>
+
+      <AlertDialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out of Admin Portal?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You will be signed out of your administrator session and redirected to the login page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleLogout}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {toast && (
         <div

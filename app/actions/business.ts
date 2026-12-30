@@ -191,7 +191,7 @@ export async function createBusinessAction(
     );
   }
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
   return { business: mapBusiness(created), activities };
 }
 
@@ -280,7 +280,7 @@ export async function updateBusinessAction(
     },
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
   return mapBusiness(updated);
 }
 
@@ -323,7 +323,7 @@ export async function updateBusinessStatusAction(
     icon: nextStatus === "published" ? "check" : "clock",
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
   return { business: mapBusiness(updated), activity };
 }
 
@@ -349,7 +349,7 @@ export async function toggleReadinessTaskAction(
     data: { completed: !task.completed },
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
   return updated.completed;
 }
 
@@ -372,5 +372,5 @@ export async function deleteBusinessAction(businessId: string): Promise<void> {
     icon: "info",
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
 }

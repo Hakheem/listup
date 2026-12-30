@@ -58,7 +58,7 @@ export async function updateWorkspaceSettingsAction(
     });
   }
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
 
   return {
     ownerFirstName: updated.ownerFirstName,
@@ -149,7 +149,7 @@ export async function recordPlanSelectionAction(input: {
     detail: `Payment of KES ${input.amountPaid.toLocaleString("en-KE")} confirmed via Paystack.`,
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
 
   return {
     record: {

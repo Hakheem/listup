@@ -11,11 +11,8 @@ import {
   User,
   Building2,
   CheckCircle2,
-  XCircle,
   AlertCircle,
-  ArrowRight,
   ShieldCheck,
-  Check
 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { Button } from "@/components/ui/button";
@@ -23,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { TestimonialCarousel } from "@/components/general/TestimonialCarousel";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
+import Image from "next/image";
 
 interface AuthFormProps {
   initialTab?: "signin" | "signup";
@@ -55,7 +53,7 @@ export function AuthForm({ initialTab = "signin" }: AuthFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [serverSuccess, setServerSuccess] = useState<string | null>(() =>
     isVerifiedFromQuery
-      ? "Email verified successfully! Please sign in with your password to continue."
+      ? "Email verified successfully. Please sign in with your password to continue."
       : null
   );
   const [serverError, setServerError] = useState<string | null>(null);
@@ -210,45 +208,62 @@ export function AuthForm({ initialTab = "signin" }: AuthFormProps) {
       // After OAuth callback, middleware routes new users to /verify-email
       callbackURL: "/verify-email",
     });
-    // signIn.social triggers a full-page redirect — no need to setIsLoading(false)
   };
-
 
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-slate-50">
-      {/* ======================================================== */}
-      {/* LEFT COLUMN: Gradient & Dynamic Heading & Testimonial   */}
-      {/* ======================================================== */}
-      <div className="lg:w-1/2 bg-gradient-to-b from-[#003f88] via-[#002f66] to-[#00aeef] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
+      {/* LEFT COLUMN: Hidden on phones, visible on lg+ */}
+      <div className="hidden lg:flex lg:w-1/2 bg-linear-to-b from-[#003f88] via-[#002f66] to-[#00aeef] text-white lg:p-16 flex-col justify-between relative overflow-hidden">
+        {/* Faint background image behind content */}
+        <Image
+          src="/images/home-services.png"
+          alt=""
+          fill
+          sizes="50vw"
+          priority
+          aria-hidden="true"
+          className="object-fit opacity-[0.2] mix-blend-luminosity pointer-events-none select-none"
+        />
+
         {/* Subtle decorative background circles */}
         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/5 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#00aeef]/20 blur-3xl pointer-events-none" />
 
         {/* Top: Logo & Back Link */}
         <div className="relative z-10 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="text-2xl font-extrabold tracking-tight text-white">
-              List<span className="text-[#00aeef] transition-colors group-hover:text-white">up</span>
+          <Link href="/" className="flex items-center gap-2 shrink-0">
+            <div className="relative h-7 w-10">
+              <Image
+                src="/images/biznamtaani-mark.png"
+                alt="BiznaMtaani logo"
+                fill
+                sizes="40px"
+                referrerPolicy="no-referrer"
+                className="object-contain"
+                priority
+              />
+            </div>
+            <span className="text-[20px] font-bold tracking-[-0.02em] text-white whitespace-nowrap">
+              BiznaMtaani
             </span>
-            <span className="w-2 h-2 rounded-full bg-[#00aeef]" />
           </Link>
 
           <Link
             href="/"
-            className="text-xs font-semibold text-slate-200 hover:text-white transition-colors flex items-center gap-1 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-xs"
+            className="text-xs font-semibold text-slate-200 hover:text-white transition-colors flex items-center gap-1 px-3 py-1.5 backdrop-blur-xs"
           >
             ← Back to Homepage
           </Link>
         </div>
 
         {/* Middle: Dynamic Text Based on Active Tab */}
-        <div className="relative z-10 my-10 lg:my-14 space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur-xs">
+        <div className="relative z-10 my-12 space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/15 text-white text-xs font-semibold backdrop-blur-xs">
             <ShieldCheck className="w-3.5 h-3.5 text-[#00aeef]" />
             <span>
               {activeTab === "signin"
                 ? "Secure Business Portal"
-                : "Join 124,262+ Kenyan Businesses"}
+                : "Join Kenyan Businesses"}
             </span>
           </div>
 
@@ -279,13 +294,11 @@ export function AuthForm({ initialTab = "signin" }: AuthFormProps) {
         </div>
       </div>
 
-      {/* ======================================================== */}
-      {/* RIGHT COLUMN: 2 Tabs (Sign In / Sign Up) & Form Inputs   */}
-      {/* ======================================================== */}
-      <div className="lg:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16 bg-white">
+      {/* RIGHT COLUMN: 2 Tabs (Sign In / Sign Up) & Form Inputs */}
+      <div className="w-full lg:w-1/2 flex items-start lg:items-center justify-center px-6 pt-16 pb-10 sm:px-10 sm:pt-20 sm:pb-12 lg:p-16">
         <div className="w-full max-w-md space-y-7">
           {/* Tabs: Sign In / Sign Up */}
-          <div className="p-1.5 bg-slate-100 rounded-xl grid grid-cols-2 gap-1 border border-border/70">
+          <div className="p-1.5 bg-slate-100 rounded-lg grid grid-cols-2 gap-1 border border-border/70">
             <button
               type="button"
               onClick={() => {
@@ -639,7 +652,7 @@ export function AuthForm({ initialTab = "signin" }: AuthFormProps) {
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-3 text-muted-foreground font-semibold">
+              <span className="bg-white/50 px-3 text-muted-foreground font-semibold">
                 Or continue with
               </span>
             </div>

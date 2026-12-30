@@ -168,6 +168,8 @@ export interface WorkspaceSettings {
   enquiryAlerts: boolean;
   weeklyDigest: boolean;
   plan: string;
+  billingCycle?: string;
+  trialEndsAt?: string;
 }
 
 export interface BillingRecord {

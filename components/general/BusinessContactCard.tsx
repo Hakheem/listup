@@ -79,8 +79,14 @@ export function BusinessContactCard({ business }: { business: Business }) {
                 </p>
               </div>
               {business.openStatus && (
-                <span className="shrink-0 whitespace-nowrap rounded-md bg-[#16a34a] px-2.5 py-0.5 text-xs font-medium text-white ring-1 ring-white/40">
-                  Open Now
+                <span
+                  className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-medium text-white ring-1 ring-white/40 ${
+                    business.openStatus.toLowerCase().includes("closed")
+                      ? "bg-red-600"
+                      : "bg-[#16a34a]"
+                  }`}
+                >
+                  {business.openStatus}
                 </span>
               )}
             </div>

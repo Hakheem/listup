@@ -33,7 +33,7 @@ export async function replyToReviewAction(
     },
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
 }
 
 export async function toggleFlagReviewAction(
@@ -63,6 +63,6 @@ export async function toggleFlagReviewAction(
     data: { status: nextStatus },
   });
 
-  revalidatePath("/business");
+  revalidatePath("/business", "layout");
   return nextStatus;
 }

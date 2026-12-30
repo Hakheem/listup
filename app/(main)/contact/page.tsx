@@ -47,6 +47,7 @@ const ContactPage = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validateField = (name: keyof FormState, value: string): string => {
     const trimmed = value.trim();
@@ -135,8 +136,9 @@ const ContactPage = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
 
     const validationErrors = validateForm(formData);
     setErrors(validationErrors);
@@ -148,14 +150,25 @@ const ContactPage = () => {
     setIsSubmitting(true);
     setSubmittedSuccess(false);
 
-    // Simulated send request
-    setTimeout(() => {
-      console.log("Enquiry submitted (simulated):", formData);
-      setIsSubmitting(false);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(data?.error || "Failed to send your message.");
+        return;
+      }
       setSubmittedSuccess(true);
       setFormData(INITIAL_FORM);
       setErrors({});
-    }, 900);
+    } catch {
+      setSubmitError("Network error while sending message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -265,6 +278,12 @@ const ContactPage = () => {
                     Enquiry sent. We&apos;ll get back to you during support
                     hours.
                   </span>
+                </div>
+              )}
+
+              {submitError && (
+                <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {submitError}
                 </div>
               )}
 

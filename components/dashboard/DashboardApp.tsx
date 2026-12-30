@@ -717,9 +717,7 @@ export default function DashboardApp({
                 {/* Digital Readiness Callout Banner */}
                 <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#d4e5f7] bg-gradient-to-r from-[#ecf6ff] via-[#f4faff] to-[#f8fbff] px-5 py-4">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00aeef] text-white shadow-xs">
-                      <Sparkles className="h-5 w-5" />
-                    </div>
+                  
                     <div className="min-w-0">
                       <h2 className="text-[15px] font-semibold text-[#084b9a]">
                         Small steps today. More customers tomorrow.

@@ -895,9 +895,7 @@ export function ReadinessDrawer({
           >
             <div className="flex items-center justify-between border-b border-[#e6ecf2] px-6 py-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00aeef] text-white">
-                  <Sparkles className="h-4 w-4" />
-                </div>
+        
                 <div>
                   <h2 className="text-[16px] font-semibold text-[#0f172a]">
                     Improve digital readiness

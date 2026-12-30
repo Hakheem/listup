@@ -2,14 +2,59 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Check, ArrowRight, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, ArrowRight, ShieldCheck, Loader2, AlertCircle } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import Container from "../layout/Container";
 
 export function PricingSection() {
+  const router = useRouter();
+  const { data: session } = useSession();
   const [isAnnual, setIsAnnual] = useState(false);
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSubscribe = async (planName: string) => {
+    setErrorMsg(null);
+
+    if (!session?.user) {
+      router.push(`/login?redirect=${encodeURIComponent("/#pricing")}`);
+      return;
+    }
+
+    const role = (session.user as { role?: string }).role;
+    if (role !== "admin" && role !== "business_owner") {
+      setErrorMsg(
+        "Only Business Owners or Admins can subscribe to a business plan."
+      );
+      return;
+    }
+
+    setLoadingPlan(planName);
+    try {
+      const res = await fetch("/api/paystack/initialize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: planName,
+          cycle: isAnnual ? "annual" : "monthly",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.authorization_url) {
+        setErrorMsg(data?.error || "Unable to start Paystack checkout.");
+        setLoadingPlan(null);
+        return;
+      }
+      window.location.assign(data.authorization_url);
+    } catch {
+      setErrorMsg("Network error while connecting to Paystack.");
+      setLoadingPlan(null);
+    }
+  };
 
   const plans = [
     {
@@ -120,6 +165,14 @@ export function PricingSection() {
           </div>
         </div>
 
+        {/* Error Banner */}
+        {errorMsg && (
+          <div className="max-w-xl mx-auto flex items-center gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm font-medium text-red-700">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
           {plans.map((plan, idx) => (
@@ -156,10 +209,13 @@ export function PricingSection() {
                         KES
                       </span>
                       <span className="text-3xl sm:text-4xl font-extrabold text-primary">
-                        {plan.monthlyPrice.toLocaleString("en-KE")}
+                        {(isAnnual
+                          ? plan.monthlyPrice * 10
+                          : plan.monthlyPrice
+                        ).toLocaleString("en-KE")}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        / month
+                        {isAnnual ? "/ year" : "/ month"}
                       </span>
                     </div>
                     <p className="text-[11px] font-medium text-emerald-700">
@@ -169,19 +225,27 @@ export function PricingSection() {
                     </p>
                   </div>
 
-                  <Link href="/signup" className="w-full block mb-6">
-                    <Button
-                      className={cn(
-                        "w-full h-11 font-semibold text-sm transition-all",
-                        plan.popular
-                          ? "bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg"
-                          : "border-border text-foreground hover:border-primary hover:text-primary",
-                      )}
-                      variant={plan.popular ? "default" : "outline"}
-                    >
-                      {plan.buttonText}
-                    </Button>
-                  </Link>
+                  <Button
+                    type="button"
+                    disabled={loadingPlan === plan.name}
+                    onClick={() => handleSubscribe(plan.name)}
+                    className={cn(
+                      "w-full h-11 font-semibold text-sm transition-all mb-6",
+                      plan.popular
+                        ? "bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg"
+                        : "border-border text-foreground hover:border-primary hover:text-primary",
+                    )}
+                    variant={plan.popular ? "default" : "outline"}
+                  >
+                    {loadingPlan === plan.name ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Connecting to Paystack...
+                      </span>
+                    ) : (
+                      plan.buttonText
+                    )}
+                  </Button>
 
                   {/* Features List */}
                   <div className="space-y-3 pt-2 border-t border-border/40">
@@ -222,7 +286,7 @@ export function PricingSection() {
               </p>
             </div>
           </div>
-          <Link href="#contact" className="shrink-0 w-full sm:w-auto">
+          <Link href="/contact" className="shrink-0 w-full sm:w-auto">
             <Button
               variant="outline"
               className="w-full sm:w-auto text-xs font-semibold border-border hover:border-primary hover:text-primary gap-1.5"

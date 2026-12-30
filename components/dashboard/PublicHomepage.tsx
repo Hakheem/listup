@@ -785,10 +785,10 @@ export default function PublicHomepage() {
       {/* ================= CTA BANNER: GET LISTED TODAY ================= */}
       <section className="bg-white py-14 sm:py-16">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl bg-gradient-to-r from-[#ebf5ff] via-[#f2f8ff] to-[#e9f4ff] p-8 sm:p-12 border border-[#dbeafe]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl bg-linear-to-r from-[#ebf5ff] via-[#f2f8ff] to-[#e9f4ff] p-8 sm:p-12 border border-[#dbeafe]">
             <div className="lg:col-span-6 space-y-4">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11.5px] font-semibold text-[#0070cc] border border-[#cde6fc]">
-                <Sparkles className="h-3.5 w-3.5" />
+         
                 Free listing available
               </span>
               <h2 className="text-[30px] sm:text-[36px] font-bold leading-[1.12] tracking-[-0.025em] text-[#0f172a]">

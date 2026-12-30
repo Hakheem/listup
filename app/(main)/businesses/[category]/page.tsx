@@ -4,6 +4,8 @@ import { ChevronRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { getAllCategories } from "@/app/actions/categories";
 import { getDirectoryListings } from "@/lib/data/directory";
+import { slugifyCategory } from "@/lib/utils";
+import { CATEGORY_SUBCATEGORIES } from "@/lib/data/wizard-data";
 import { CategoryDirectoryClient } from "@/components/general/CategoryDirectoryClient";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +22,30 @@ export default async function CategoryPage({
     getDirectoryListings({ categorySlug: slug }),
   ]);
 
-  const category = allCategories.find((c) => c.slug === slug);
+  const knownWizardCat = Object.keys(CATEGORY_SUBCATEGORIES).find(
+    (name) => slugifyCategory(name) === slug
+  );
+
+  const category =
+    allCategories.find(
+      (c) => c.slug === slug || slugifyCategory(c.name) === slug
+    ) ??
+    (items.length > 0 || knownWizardCat
+      ? {
+          id: slug,
+          slug,
+          name:
+            knownWizardCat ||
+            items[0]?.category ||
+            slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+          description: "",
+          image: "/images/categories/miscellaneous.png",
+          hidden: false,
+          sortOrder: 999,
+          businessCount: items.length,
+        }
+      : null);
+
   if (!category) notFound();
 
   const related = allCategories

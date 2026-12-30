@@ -403,7 +403,8 @@ export default function BusinessDetailView({
                 <PerformanceChart
                   range={chartRange}
                   onRangeChange={setChartRange}
-                  totalViewsOffset={business.views - 1842}
+                  totalViews={business.views}
+                  totalEnquiries={business.enquiries}
                 />
               </div>
 

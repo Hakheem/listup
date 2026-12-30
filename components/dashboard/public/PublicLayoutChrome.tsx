@@ -434,9 +434,6 @@ export function OwnBusinessBanner({
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#053b2c] text-[#4ade80]">
-          <Sparkles className="h-4.5 w-4.5" />
-        </span>
         <div className="min-w-0">
           <p className="text-[13.5px] font-bold text-[#0f172a] truncate">{title}</p>
           <p className="text-[12px] text-[#475569] truncate">{subtitle}</p>

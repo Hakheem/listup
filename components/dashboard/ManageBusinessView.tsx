@@ -38,6 +38,7 @@ import {
 
 interface ManageBusinessViewProps {
   business: Business;
+  categoryNames?: string[];
   onBackToDetail: () => void;
   onSave: (businessId: string, updates: Partial<Business>, toastMessage?: string) => void;
   onToggleListingStatus: (business: Business) => void;
@@ -87,11 +88,19 @@ const STATUS_BADGE = {
 
 export default function ManageBusinessView({
   business,
+  categoryNames,
   onBackToDetail,
   onSave,
   onToggleListingStatus,
   onRequestServices,
 }: ManageBusinessViewProps) {
+  const allCategoryNames = Array.from(
+    new Set([
+      ...(categoryNames ?? []),
+      ...Object.keys(CATEGORY_SUBCATEGORIES),
+      ...(business.category ? [business.category] : []),
+    ])
+  );
   const [activeTab, setActiveTab] = useState<ManageBusinessTab>('basic');
 
   // Derive initial county / sub-county cleanly from existing business location
@@ -111,9 +120,7 @@ export default function ManageBusinessView({
   const [coverUrl, setCoverUrl] = useState(business.image);
   const [description, setDescription] = useState(business.description);
   const [category, setCategory] = useState(
-    CATEGORY_SUBCATEGORIES[business.category]
-      ? business.category
-      : Object.keys(CATEGORY_SUBCATEGORIES)[0]
+    business.category || allCategoryNames[0] || Object.keys(CATEGORY_SUBCATEGORIES)[0]
   );
   const [subCategory, setSubCategory] = useState(
     business.subCategory ||
@@ -317,20 +324,18 @@ export default function ManageBusinessView({
           </div>
         </div>
 
-        {isInactive && (
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {isInactive && (
             <button
               type="button"
               onClick={() => onToggleListingStatus(business)}
-              className="rounded-full bg-[#0082c8] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#006eab] transition-colors cursor-pointer whitespace-nowrap"
+              className="rounded-full border border-[#bae6fd] bg-white px-4 py-2 text-[13px] font-semibold text-[#0082c8] hover:bg-[#f0f9ff] transition-colors cursor-pointer whitespace-nowrap"
             >
               Activate Listing
             </button>
-          </div>
-        )}
+          )}
 
-        {!isPending && !isInactive && (
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {!isPending && !isInactive && (
             <button
               type="button"
               onClick={() => onToggleListingStatus(business)}
@@ -338,18 +343,16 @@ export default function ManageBusinessView({
             >
               Deactivate Listing
             </button>
+          )}
 
-            {(activeTab === 'basic' || activeTab === 'hours') && (
-              <button
-                type="button"
-                onClick={handleSaveChanges}
-                className="rounded-full bg-[#0082c8] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#006eab] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Save Changes
-              </button>
-            )}
-          </div>
-        )}
+          <button
+            type="button"
+            onClick={handleSaveChanges}
+            className="rounded-full bg-[#0082c8] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#006eab] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Save Changes
+          </button>
+        </div>
       </div>
 
       {/* Main 2-Column Layout */}
@@ -571,7 +574,7 @@ export default function ManageBusinessView({
                       }}
                       className="h-10 w-full rounded-lg border border-[#e2e8f0] bg-[#f4f7fb] px-3 text-[13px] text-[#0f172a] focus:border-[#0082c8] focus:bg-white focus:outline-none"
                     >
-                      {Object.keys(CATEGORY_SUBCATEGORIES).map((cat) => (
+                      {allCategoryNames.map((cat) => (
                         <option key={cat} value={cat}>
                           {cat}
                         </option>

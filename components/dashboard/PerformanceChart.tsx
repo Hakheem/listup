@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -12,21 +12,22 @@ import {
 } from 'recharts';
 import { ChevronDown } from 'lucide-react';
 import { TimeRange } from '@/lib/data/types';
-import {
-  PERFORMANCE_DATA,
-  RANGE_LABELS,
-  RANGE_TOTAL_VIEWS,
-} from '@/lib/data/data';
+import { RANGE_LABELS } from '@/lib/data/data';
 
 interface PerformanceChartProps {
   range: TimeRange;
   onRangeChange: (range: TimeRange) => void;
+  totalViews?: number;
+  totalEnquiries?: number;
   totalViewsOffset?: number;
 }
 
 interface CustomTooltipProps {
   active?: boolean;
-  payload?: Array<{ value: number; payload: { date: string; views: number; enquiries: number } }>;
+  payload?: Array<{
+    value: number;
+    payload: { date: string; views: number; enquiries: number };
+  }>;
 }
 
 function CustomTooltip({ active, payload }: CustomTooltipProps) {
@@ -45,18 +46,62 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   );
 }
 
+const RANGE_DAYS: Record<TimeRange, number> = {
+  '7d': 7,
+  '30d': 14,
+  '90d': 12,
+};
+
+function distributeTotal(total: number, buckets: number): number[] {
+  const result = Array<number>(buckets).fill(0);
+  if (total <= 0 || buckets <= 0) return result;
+  // Weight recent buckets slightly higher so real activity shows a natural trend
+  const weights = Array.from({ length: buckets }, (_, i) => i + 1);
+  const weightSum = weights.reduce((a, b) => a + b, 0);
+  let remaining = total;
+  for (let i = 0; i < buckets - 1; i++) {
+    const share = Math.floor((total * weights[i]) / weightSum);
+    result[i] = share;
+    remaining -= share;
+  }
+  result[buckets - 1] = Math.max(0, remaining);
+  return result;
+}
+
 export default function PerformanceChart({
   range,
   onRangeChange,
+  totalViews,
+  totalEnquiries = 0,
   totalViewsOffset = 0,
 }: PerformanceChartProps) {
-  const data = PERFORMANCE_DATA[range];
-  const displayTotal = RANGE_TOTAL_VIEWS[range] + totalViewsOffset;
+  const displayTotal =
+    typeof totalViews === 'number'
+      ? Math.max(0, totalViews)
+      : Math.max(0, 1842 + totalViewsOffset);
 
-  const ticks =
-    range === '30d'
-      ? ['May 1', 'May 7', 'May 14', 'May 21', 'May 30']
-      : undefined;
+  const data = useMemo(() => {
+    const pointsCount = RANGE_DAYS[range];
+    const now = new Date();
+    const stepDays = range === '90d' ? 7 : range === '30d' ? 2 : 1;
+
+    const viewsSeries = distributeTotal(displayTotal, pointsCount);
+    const enquiriesSeries = distributeTotal(Math.max(0, totalEnquiries), pointsCount);
+
+    return Array.from({ length: pointsCount }, (_, idx) => {
+      const d = new Date(now);
+      d.setDate(now.getDate() - (pointsCount - 1 - idx) * stepDays);
+      const dateLabel = d.toLocaleDateString('en-KE', {
+        month: 'short',
+        day: 'numeric',
+      });
+      return {
+        date: dateLabel,
+        views: viewsSeries[idx],
+        enquiries: enquiriesSeries[idx],
+      };
+    });
+  }, [range, displayTotal, totalEnquiries]);
 
   return (
     <div className="flex h-full flex-col rounded-xl border border-[#e6ecf2] bg-white p-5 sm:p-6">
@@ -119,13 +164,12 @@ export default function PerformanceChart({
             />
             <XAxis
               dataKey="date"
-              ticks={ticks}
               axisLine={{ stroke: '#e2e8f0' }}
               tickLine={false}
               tick={{ fill: '#64748b', fontSize: 11.5 }}
               dy={8}
             />
-            <YAxis hide domain={[0, 'dataMax + 24']} />
+            <YAxis hide domain={[0, (max: number) => Math.max(4, max + 1)]} />
             <Tooltip
               content={<CustomTooltip />}
               cursor={{ stroke: '#00aeef', strokeWidth: 1, strokeDasharray: '4 4' }}

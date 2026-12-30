@@ -263,3 +263,104 @@ export async function sendOTPEmail({ to, otp, type }: SendOTPOptions) {
   console.error(missingMsg);
   throw new Error(missingMsg);
 }
+
+
+export interface SendContactEmailOptions {
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+export async function sendContactEmail(data: SendContactEmailOptions) {
+  const recipient =
+    process.env.CONTACT_RECIPIENT_EMAIL?.trim() || "hakheem.dev@gmail.com";
+  const rawFrom = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const from = rawFrom
+    ? rawFrom.includes("<")
+      ? rawFrom
+      : `"BiznaMtaani Contact" <${rawFrom}>`
+    : `"BiznaMtaani Contact" <hakheem.dev@gmail.com>`;
+
+  const escapeHtml = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
+      <h2 style="margin:0 0 16px;color:#0f294a;">New Contact Form Enquiry</h2>
+      <table style="width:100%;border-collapse:collapse;background:#ffffff;border-radius:8px;overflow:hidden;">
+        <tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:600;width:140px;">Name</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">${escapeHtml(data.firstName)} ${escapeHtml(data.lastName)}</td></tr>
+        <tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:600;">Email</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">${escapeHtml(data.email)}</td></tr>
+        <tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:600;">Phone</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">${escapeHtml(data.phone || "Not provided")}</td></tr>
+        <tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:600;">Subject</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">${escapeHtml(data.subject)}</td></tr>
+      </table>
+      <div style="margin-top:16px;padding:16px;background:#ffffff;border-radius:8px;border:1px solid #e2e8f0;">
+        <p style="margin:0 0 6px;font-weight:600;color:#334155;">Message:</p>
+        <p style="margin:0;white-space:pre-wrap;color:#475569;line-height:1.6;">${escapeHtml(data.message)}</p>
+      </div>
+    </div>
+  `;
+
+  const transport = getTransporter();
+  return transport.sendMail({
+    from,
+    to: recipient,
+    replyTo: data.email,
+    subject: `[BiznaMtaani Contact] ${data.subject} — ${data.firstName} ${data.lastName}`,
+    html,
+  });
+}
+
+
+export async function sendSupportTicketEmail(data: {
+  userName: string;
+  userEmail: string;
+  subject: string;
+  message: string;
+}) {
+  const recipient =
+    process.env.ADMIN_EMAIL?.trim() ||
+    process.env.CONTACT_RECIPIENT_EMAIL?.trim() ||
+    "hakheem.dev@gmail.com";
+  const rawFrom = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const from = rawFrom
+    ? rawFrom.includes("<")
+      ? rawFrom
+      : `"BiznaMtaani Support" <${rawFrom}>`
+    : `"BiznaMtaani Support" <hakheem.dev@gmail.com>`;
+
+  const escapeHtml = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const html = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
+      <h2 style="margin:0 0 12px;color:#0f294a;">New Business Owner Support Ticket</h2>
+      <p style="margin:0 0 16px;font-size:13px;color:#475569;">
+        Submitted by <strong>${escapeHtml(data.userName)}</strong> (${escapeHtml(data.userEmail)})
+      </p>
+      <div style="padding:16px;background:#ffffff;border-radius:8px;border:1px solid #e2e8f0;">
+        <p style="margin:0 0 8px;font-weight:600;color:#0f172a;">Subject: ${escapeHtml(data.subject)}</p>
+        <p style="margin:0;white-space:pre-wrap;color:#475569;line-height:1.6;">${escapeHtml(data.message)}</p>
+      </div>
+    </div>
+  `;
+
+  const transport = getTransporter();
+  return transport.sendMail({
+    from,
+    to: recipient,
+    replyTo: data.userEmail,
+    subject: `[Support Ticket] ${data.subject} — ${data.userName}`,
+    html,
+  });
+}

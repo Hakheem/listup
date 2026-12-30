@@ -14,7 +14,12 @@ import {
 import { PricingSection } from "@/components/general/PricingSection";
 import { ArrowRight } from "lucide-react";
 import FAQ from "@/components/general/FAQ";
-import { getFeaturedBusinesses, getHomeStats } from "@/lib/data/directory";
+import {
+  getFeaturedBusinesses,
+  getHomeStats,
+  getRandomDirectoryListings,
+} from "@/lib/data/directory";
+import { getAllCategories } from "@/app/actions/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -39,10 +44,13 @@ const counties: CountyItem[] = [
 ];
 
 export default async function HomePage() {
-  const [stats, featuredBusinesses] = await Promise.all([
-    getHomeStats(),
-    getFeaturedBusinesses(),
-  ]);
+  const [stats, featuredBusinesses, randomListings, visibleCategories] =
+    await Promise.all([
+      getHomeStats(),
+      getFeaturedBusinesses(),
+      getRandomDirectoryListings(6),
+      getAllCategories({ includeHidden: false }),
+    ]);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -91,7 +99,12 @@ export default async function HomePage() {
 
           {/* Business Categories Cards Spanning Full Width */}
           <div className="w-full pt-4">
-            <CategoryBar />
+            <CategoryBar
+              categories={visibleCategories.map((c) => ({
+                slug: c.slug,
+                name: c.name,
+              }))}
+            />
           </div>
         </Container>
       </section>
@@ -128,36 +141,38 @@ export default async function HomePage() {
       </section>
 
       {/* 4. FEATURED BUSINESS SECTION */}
-      <section id="businesses" className="py-16 bg-muted/60 ">
-        <Container>
-          <div className="flex items-end justify-between gap-4 mb-10">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                Featured Business
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">
-                Get Listed. Expand your visibility, attract new customers, and
-                grow your business. Build a strong online reputation through
-                reviews.
-              </p>
+      {featuredBusinesses.length > 0 && (
+        <section id="businesses" className="py-16 bg-muted/60 ">
+          <Container>
+            <div className="flex items-end justify-between gap-4 mb-10">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+                  Featured Business
+                </h2>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">
+                  Get Listed. Expand your visibility, attract new customers, and
+                  grow your business. Build a strong online reputation through
+                  reviews.
+                </p>
+              </div>
+
+              <Link
+                href="/businesses"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:text-primary transition-colors shrink-0"
+              >
+                <span>See All</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
 
-            <Link
-              href="/businesses"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:text-primary transition-colors shrink-0"
-            >
-              <span>See All</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredBusinesses.slice(0, 3).map((biz) => (
-              <BusinessCard key={biz.id} business={biz} href={biz.href} />
-            ))}
-          </div>
-        </Container>
-      </section>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredBusinesses.slice(0, 3).map((biz) => (
+                <BusinessCard key={biz.id} business={biz} href={biz.href} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* 5. FIND BUSINESS BY LOCATION (COUNTIES) */}
       <section
@@ -191,6 +206,38 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+
+      {/* 5B. RANDOMIZED BUSINESS LISTINGS (MAX 6) */}
+      {randomListings.length > 0 && (
+        <section id="listings" className="py-16 bg-muted/40 border-t border-border/60">
+          <Container>
+            <div className="flex items-end justify-between gap-4 mb-10">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+                  Discover Listed Businesses
+                </h2>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">
+                  Explore verified local businesses across Kenya. Refresh to discover more listings.
+                </p>
+              </div>
+
+              <Link
+                href="/businesses"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:text-primary transition-colors shrink-0"
+              >
+                <span>Browse All</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {randomListings.slice(0, 6).map((biz) => (
+                <BusinessCard key={biz.id} business={biz} href={biz.href} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* 6. PROMO CTA BANNER 1 */}
       <section className="py-10 bg-background">

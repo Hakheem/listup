@@ -139,7 +139,7 @@ export default function ProfileSettingsModule({
       </div>
 
       {/* Card 1: Profile */}
-      <section className="rounded-2xl border border-[#e6ecf2] bg-white p-6">
+      <section className="rounded-xl border border-[#e6ecf2] bg-white p-6">
         <h2 className="text-[16px] font-semibold text-[#0f172a]">Profile</h2>
         <p className="mt-0.5 text-[12.5px] text-[#64748b]">{settings.email}</p>
 
@@ -256,7 +256,7 @@ export default function ProfileSettingsModule({
             <div className="pt-1">
               <button
                 type="submit"
-                className="rounded-full bg-[#00449e] px-6 py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#00357c] transition-colors cursor-pointer"
+                className="rounded-md bg-[#00449e] px-6 py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#00357c] transition-colors cursor-pointer"
               >
                 Save profile
               </button>
@@ -266,7 +266,7 @@ export default function ProfileSettingsModule({
       </section>
 
       {/* Card 2: Notifications */}
-      <section className="rounded-2xl border border-[#e6ecf2] bg-white p-6 space-y-4">
+      <section className="rounded-xl border border-[#e6ecf2] bg-white p-6 space-y-4">
         <h2 className="text-[16px] font-semibold text-[#0f172a]">
           Notifications
         </h2>
@@ -277,7 +277,7 @@ export default function ProfileSettingsModule({
             return (
               <div
                 key={key}
-                className={`inline-flex items-center gap-3 rounded-full border px-4 py-2 transition-colors ${
+                className={`inline-flex items-center gap-3 rounded-md border px-4 py-2 transition-colors ${
                   enabled
                     ? 'border-[#0b52a1] bg-white'
                     : 'border-[#d6dfe8] bg-white'
@@ -292,12 +292,12 @@ export default function ProfileSettingsModule({
                   aria-checked={enabled}
                   aria-label={label}
                   onClick={() => handleToggleNotification(key)}
-                  className={`relative h-[22px] w-10 shrink-0 rounded-full transition-colors cursor-pointer ${
+                  className={`relative h-[22px] w-10 shrink-0 rounded-md transition-colors cursor-pointer ${
                     enabled ? 'bg-[#084b9a]' : 'bg-[#cbd5e1]'
                   }`}
                 >
                   <span
-                    className={`absolute top-[3px] h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+                    className={`absolute top-[3px] h-4 w-4 rounded bg-white shadow-xs transition-transform ${
                       enabled ? 'left-[21px]' : 'left-[3px]'
                     }`}
                   />
@@ -309,7 +309,7 @@ export default function ProfileSettingsModule({
       </section>
 
       {/* Card 3: Password */}
-      <section className="rounded-2xl border border-[#e6ecf2] bg-white p-6 space-y-4">
+      <section className="rounded-xl border border-[#e6ecf2] bg-white p-6 space-y-4">
         <h2 className="text-[16px] font-semibold text-[#0f172a]">Password</h2>
 
         <form onSubmit={handleChangePassword} className="space-y-4">
@@ -352,7 +352,7 @@ export default function ProfileSettingsModule({
             <button
               type="submit"
               disabled={isUpdatingPassword}
-              className="rounded-full border border-[#d6dfe8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#0f172a] hover:bg-[#f8fafc] transition-colors cursor-pointer disabled:opacity-50"
+              className="rounded-md border border-[#d6dfe8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#0f172a] hover:bg-[#f8fafc] transition-colors cursor-pointer disabled:opacity-50"
             >
               {isUpdatingPassword ? 'Updating...' : 'Change password'}
             </button>

@@ -18,6 +18,7 @@ import {
   logWorkspaceActivity,
   requireSessionUser,
 } from "./auth-helper";
+import { sendSupportTicketEmail } from "@/lib/email";
 
 export interface DashboardInitialData {
   businesses: Business[];
@@ -201,6 +202,10 @@ export async function getDashboardData(): Promise<DashboardInitialData> {
         : "Paid",
   }));
 
+  const trialEndsAt = new Date(
+    settingsRow.createdAt.getTime() + 14 * 24 * 60 * 60 * 1000
+  ).toISOString();
+
   const settings: WorkspaceSettings = {
     ownerFirstName: settingsRow.ownerFirstName || defaultFirst,
     ownerLastName: settingsRow.ownerLastName ?? defaultLast,
@@ -213,6 +218,8 @@ export async function getDashboardData(): Promise<DashboardInitialData> {
     enquiryAlerts: settingsRow.enquiryAlerts,
     weeklyDigest: settingsRow.weeklyDigest,
     plan: settingsRow.plan,
+    billingCycle: settingsRow.billingCycle,
+    trialEndsAt,
   };
 
   return {
@@ -252,6 +259,31 @@ export async function submitSupportTicket(input: {
       message,
     },
   });
+
+  // Notify admin users in-app and email the admin inbox
+  try {
+    const admins = await prisma.user.findMany({
+      where: { role: "admin" },
+      select: { id: true },
+    });
+    if (admins.length > 0) {
+      await prisma.notification.createMany({
+        data: admins.map((a) => ({
+          userId: a.id,
+          title: `New support ticket: ${subject}`,
+          description: `From ${user.name || user.email}: ${message.slice(0, 100)}`,
+        })),
+      });
+    }
+    await sendSupportTicketEmail({
+      userName: user.name || "Business Owner",
+      userEmail: user.email,
+      subject,
+      message,
+    });
+  } catch (err) {
+    console.warn("[Support Ticket Email/Notify Warning]", err);
+  }
 
   return logWorkspaceActivity({
     userId: user.id,

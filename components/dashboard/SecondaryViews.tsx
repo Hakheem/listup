@@ -76,7 +76,7 @@ export function BusinessesView({
 
       {/* Filter Tabs + Search Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#6cc4ec] bg-white p-1">
+        <div className="flex w-full md:w-auto max-w-full overflow-x-auto flex-nowrap items-center gap-1 rounded-full border border-[#6cc4ec] bg-white p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(
             [
               ['all', 'All businesses'],
@@ -89,7 +89,7 @@ export function BusinessesView({
               key={val}
               type="button"
               onClick={() => setFilter(val)}
-              className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 filter === val
                   ? 'bg-[#084b9a] text-white'
                   : 'text-[#084b9a] hover:bg-[#ebf4ff]'
@@ -106,8 +106,8 @@ export function BusinessesView({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search businesses..."
-            aria-label="Search businesses"
+            placeholder="Search for your business..."
+            aria-label="Search for your business"
             className="h-10 w-full rounded-full border border-[#e2e8f0] bg-white pl-10 pr-4 text-[13px] text-[#0f172a] placeholder:text-[#94a3b8] focus:border-[#00aeef] focus:outline-none focus:ring-2 focus:ring-[#00aeef]/15"
           />
         </div>

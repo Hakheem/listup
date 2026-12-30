@@ -60,6 +60,30 @@ export interface AdminServiceRequestItem {
   createdAt: string;
 }
 
+export interface AdminBillingItem {
+  id: string;
+  userName: string;
+  userEmail: string;
+  description: string;
+  amount: string;
+  amountNum: number;
+  status: string;
+  plan: string;
+  cycle: string;
+  reference: string | null;
+  createdAt: string;
+}
+
+export interface AdminFinanceData {
+  totalRevenueKes: number;
+  paidTransactions: number;
+  activePaidSubscriptions: number;
+  freeTrialAccounts: number;
+  monthlyRevenue: { month: string; revenue: number; count: number }[];
+  planBreakdown: { plan: string; count: number; revenue: number }[];
+  transactions: AdminBillingItem[];
+}
+
 export interface AdminDashboardData {
   adminName: string;
   adminEmail: string;
@@ -68,6 +92,7 @@ export interface AdminDashboardData {
   users: AdminUserItem[];
   tickets: AdminTicketItem[];
   serviceRequests: AdminServiceRequestItem[];
+  finance: AdminFinanceData;
   stats: {
     totalBusinesses: number;
     publishedBusinesses: number;
@@ -82,36 +107,118 @@ export interface AdminDashboardData {
 export async function getAdminDashboardData(): Promise<AdminDashboardData> {
   const admin = await requireAdminUser();
 
-  const [businesses, categories, users, tickets, serviceRequests, totalEnquiries] =
-    await Promise.all([
-      prisma.business.findMany({
-        include: {
-          owner: { select: { name: true, email: true } },
-          _count: { select: { enquiries: true } },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-      getAllCategories({ includeHidden: true }),
-      prisma.user.findMany({
-        include: {
-          _count: { select: { businesses: true } },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.supportTicket.findMany({
-        include: {
-          user: { select: { name: true, email: true } },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.serviceRequest.findMany({
-        include: {
-          user: { select: { name: true, email: true } },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.businessEnquiry.count(),
-    ]);
+  const [
+    businesses,
+    categories,
+    users,
+    tickets,
+    serviceRequests,
+    totalEnquiries,
+    billingRecords,
+    workspaceSettings,
+  ] = await Promise.all([
+    prisma.business.findMany({
+      include: {
+        owner: { select: { name: true, email: true } },
+        _count: { select: { enquiries: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    getAllCategories({ includeHidden: true }),
+    prisma.user.findMany({
+      include: {
+        _count: { select: { businesses: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.supportTicket.findMany({
+      include: {
+        user: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.serviceRequest.findMany({
+      include: {
+        user: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.businessEnquiry.count(),
+    prisma.billingRecord.findMany({
+      include: {
+        user: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    }),
+    prisma.workspaceSettings.findMany({
+      select: { plan: true },
+    }),
+  ]);
+
+  const parseAmountKes = (raw: string): number => {
+    const digits = raw.replace(/[^\d.]/g, "");
+    const n = Number(digits);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  const transactions: AdminBillingItem[] = billingRecords.map((r) => ({
+    id: r.id,
+    userName: r.user.name,
+    userEmail: r.user.email,
+    description: r.description,
+    amount: r.amount,
+    amountNum: parseAmountKes(r.amount),
+    status: r.status,
+    plan: r.plan || "Starter",
+    cycle: r.cycle || "monthly",
+    reference: r.reference ?? null,
+    createdAt: r.createdAt.toLocaleDateString("en-KE", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+  }));
+
+  const paidTx = transactions.filter((t) => t.status === "Paid");
+  const totalRevenueKes = paidTx.reduce((sum, t) => sum + t.amountNum, 0);
+
+  const monthMap = new Map<string, { revenue: number; count: number; order: number }>();
+  for (const r of billingRecords) {
+    if (r.status !== "Paid") continue;
+    const label = r.createdAt.toLocaleDateString("en-KE", {
+      month: "short",
+      year: "2-digit",
+    });
+    const order = r.createdAt.getFullYear() * 12 + r.createdAt.getMonth();
+    const cur = monthMap.get(label) ?? { revenue: 0, count: 0, order };
+    cur.revenue += parseAmountKes(r.amount);
+    cur.count += 1;
+    monthMap.set(label, cur);
+  }
+  const monthlyRevenue = Array.from(monthMap.entries())
+    .sort((a, b) => a[1].order - b[1].order)
+    .map(([month, v]) => ({ month, revenue: v.revenue, count: v.count }));
+
+  const planMap = new Map<string, { count: number; revenue: number }>();
+  for (const t of paidTx) {
+    const cur = planMap.get(t.plan) ?? { count: 0, revenue: 0 };
+    cur.count += 1;
+    cur.revenue += t.amountNum;
+    planMap.set(t.plan, cur);
+  }
+  const planBreakdown = Array.from(planMap.entries()).map(([plan, v]) => ({
+    plan,
+    count: v.count,
+    revenue: v.revenue,
+  }));
+
+  const activePaidSubscriptions = workspaceSettings.filter(
+    (w) => w.plan !== "Free trial"
+  ).length;
+  const freeTrialAccounts = workspaceSettings.filter(
+    (w) => w.plan === "Free trial"
+  ).length;
 
   const fmtDate = (d: Date) =>
     d.toLocaleDateString("en-KE", {
@@ -165,6 +272,15 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
       userEmail: s.user.email,
       createdAt: fmtDate(s.createdAt),
     })),
+    finance: {
+      totalRevenueKes,
+      paidTransactions: paidTx.length,
+      activePaidSubscriptions,
+      freeTrialAccounts,
+      monthlyRevenue,
+      planBreakdown,
+      transactions,
+    },
     stats: {
       totalBusinesses: businesses.length,
       publishedBusinesses: businesses.filter((b) => b.status === "published")

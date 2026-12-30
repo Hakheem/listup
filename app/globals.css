@@ -86,3 +86,7 @@
     @apply bg-background text-foreground font-sans antialiased selection:bg-[#00aeef]/20 selection:text-[#003f88];
   }
 }
+
+button{
+  cursor: pointer;
+}

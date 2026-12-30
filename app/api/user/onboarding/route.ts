@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { roleHome } from "@/proxy";
 
 // Active roles during business-listings-only phase (other roles remain in schema)
-const ACTIVE_ONBOARDING_ROLES = ["business_owner"] as const;
+const ACTIVE_ONBOARDING_ROLES = ["business_owner", "user"] as const;
 
 const ALLOWED_ROLES = [
   "customer",
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
     if (!ACTIVE_ONBOARDING_ROLES.includes(role)) {
       return NextResponse.json(
-        { error: "This role is coming soon. Only Business Owner onboarding is currently active." },
+        { error: "This role is coming soon. Choose Business Owner or Community Member." },
         { status: 400 }
       );
     }
@@ -48,26 +48,28 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const nameParts = (updatedUser.name || "Owner").trim().split(/\s+/);
-    await prisma.workspaceSettings.upsert({
-      where: { userId: updatedUser.id },
-      update: {
-        ...(answers?.detail1 ? { studioName: String(answers.detail1).trim() } : {}),
-        ...(answers?.detail2 ? { location: String(answers.detail2).trim() } : {}),
-      },
-      create: {
-        userId: updatedUser.id,
-        ownerFirstName: nameParts[0] || "Owner",
-        ownerLastName: nameParts.length > 1 ? nameParts.slice(1).join(" ") : "",
-        studioName: answers?.detail1
-          ? String(answers.detail1).trim()
-          : updatedUser.name || "My Business",
-        email: updatedUser.email,
-        location: answers?.detail2
-          ? String(answers.detail2).trim()
-          : "Nairobi, Kenya",
-      },
-    });
+    if (role === "business_owner") {
+      const nameParts = (updatedUser.name || "Owner").trim().split(/\s+/);
+      await prisma.workspaceSettings.upsert({
+        where: { userId: updatedUser.id },
+        update: {
+          ...(answers?.detail1 ? { studioName: String(answers.detail1).trim() } : {}),
+          ...(answers?.detail2 ? { location: String(answers.detail2).trim() } : {}),
+        },
+        create: {
+          userId: updatedUser.id,
+          ownerFirstName: nameParts[0] || "Owner",
+          ownerLastName: nameParts.length > 1 ? nameParts.slice(1).join(" ") : "",
+          studioName: answers?.detail1
+            ? String(answers.detail1).trim()
+            : updatedUser.name || "My Business",
+          email: updatedUser.email,
+          location: answers?.detail2
+            ? String(answers.detail2).trim()
+            : "Nairobi, Kenya",
+        },
+      });
+    }
 
     const redirectUrl = roleHome(updatedUser.role);
 

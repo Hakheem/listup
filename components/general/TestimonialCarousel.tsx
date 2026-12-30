@@ -97,17 +97,6 @@ export function TestimonialCarousel({
 
         {/* User Info with Square Rounded-md Image */}
         <div className="flex items-center gap-3.5 pt-2 border-t border-white/10">
-          <div className="relative w-12 h-12 rounded-md overflow-hidden bg-muted shrink-0 border border-white/20 shadow-2xs">
-            <Image
-              src={active.image}
-              alt={active.name}
-              fill
-              sizes="48px"
-              className="object-cover"
-              unoptimized
-            />
-          </div>
-
           <div className="flex-1 min-w-0">
             <h4
               className={cn(
@@ -120,7 +109,7 @@ export function TestimonialCarousel({
             <p
               className={cn(
                 "text-xs truncate",
-                variant === "auth" ? "text-secondary font-medium" : "text-muted-foreground"
+                variant === "auth" ? "text-gray-300 font-medium" : "text-muted-foreground"
               )}
             >
               {active.role} • {active.company}

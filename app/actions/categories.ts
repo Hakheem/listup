@@ -30,55 +30,75 @@ async function requireAdmin() {
  * if the Category table is currently empty.
  */
 export async function ensureCategoriesSeeded(): Promise<void> {
-  const count = await prisma.category.count();
-  if (count > 0) return;
+  try {
+    const count = await prisma.category.count();
+    if (count > 0) return;
 
-  await prisma.category.createMany({
-    data: DEFAULT_CATEGORIES.map((c, idx) => ({
+    await prisma.category.createMany({
+      data: DEFAULT_CATEGORIES.map((c, idx) => ({
+        slug: c.slug,
+        name: c.name,
+        description: c.description,
+        image: c.image,
+        hidden: Boolean(c.hidden),
+        sortOrder: idx,
+      })),
+      skipDuplicates: true,
+    });
+  } catch (err) {
+    console.warn("[Categories] ensureCategoriesSeeded warning:", err);
+  }
+}
+
+export async function getAllCategories(options?: {
+  includeHidden?: boolean;
+}): Promise<CategoryRecord[]> {
+  try {
+    await ensureCategoriesSeeded();
+
+    const [rows, publishedBusinesses] = await Promise.all([
+      prisma.category.findMany({
+        where: options?.includeHidden ? undefined : { hidden: false },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      }),
+      prisma.business.findMany({
+        where: { status: "published" },
+        select: { category: true },
+      }),
+    ]);
+
+    const counts = new Map<string, number>();
+    for (const b of publishedBusinesses) {
+      const key = b.category.toLowerCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+
+    return rows.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      name: r.name,
+      description: r.description,
+      image: r.image,
+      hidden: r.hidden,
+      sortOrder: r.sortOrder,
+      businessCount:
+        counts.get(r.name.toLowerCase()) ?? counts.get(r.slug.toLowerCase()) ?? 0,
+    }));
+  } catch (err) {
+    console.warn("[Categories] Falling back to default categories:", err);
+    return DEFAULT_CATEGORIES.filter((c) =>
+      options?.includeHidden ? true : !c.hidden
+    ).map((c, idx) => ({
+      id: c.slug,
       slug: c.slug,
       name: c.name,
       description: c.description,
       image: c.image,
       hidden: Boolean(c.hidden),
       sortOrder: idx,
-    })),
-    skipDuplicates: true,
-  });
-}
-
-export async function getAllCategories(options?: {
-  includeHidden?: boolean;
-}): Promise<CategoryRecord[]> {
-  await ensureCategoriesSeeded();
-
-  const [rows, publishedBusinesses] = await Promise.all([
-    prisma.category.findMany({
-      where: options?.includeHidden ? undefined : { hidden: false },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    }),
-    prisma.business.findMany({
-      where: { status: "published" },
-      select: { category: true },
-    }),
-  ]);
-
-  const counts = new Map<string, number>();
-  for (const b of publishedBusinesses) {
-    const key = b.category.toLowerCase();
-    counts.set(key, (counts.get(key) ?? 0) + 1);
+      businessCount: 0,
+    }));
   }
-
-  return rows.map((r) => ({
-    id: r.id,
-    slug: r.slug,
-    name: r.name,
-    description: r.description,
-    image: r.image,
-    hidden: r.hidden,
-    sortOrder: r.sortOrder,
-    businessCount:
-      counts.get(r.name.toLowerCase()) ?? counts.get(r.slug.toLowerCase()) ?? 0,
-  }));
 }
 
 export async function adminCreateCategory(input: {
@@ -113,6 +133,7 @@ export async function adminCreateCategory(input: {
 
   revalidatePath("/");
   revalidatePath("/businesses");
+  revalidatePath("/businesses/[category]", "page");
   revalidatePath("/admin");
 
   return {
@@ -176,5 +197,6 @@ export async function adminDeleteCategory(id: string): Promise<void> {
   await prisma.category.delete({ where: { id } });
   revalidatePath("/");
   revalidatePath("/businesses");
+  revalidatePath("/businesses/[category]", "page");
   revalidatePath("/admin");
 }

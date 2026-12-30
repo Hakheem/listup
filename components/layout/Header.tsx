@@ -90,6 +90,7 @@ export function Header() {
   const userRole = (user as unknown as { role?: string })?.role || "user";
   const hasDedicatedDashboard =
     userRole !== "user" && userRole !== "customer";
+  const isRegularUser = Boolean(user) && userRole.toLowerCase() === "user";
 
   return (
     <>
@@ -98,23 +99,23 @@ export function Header() {
           <div className="grid grid-cols-[auto_1fr_auto] items-center h-18 w-full gap-4">
             {/* Left Column: Brand Logo */}
             <div className="flex items-center justify-start">
-             {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div className="relative h-7 w-10">
-              <Image
-                src="/images/biznamtaani-mark.png"
-                alt="BiznaMtaani logo"
-                fill
-                sizes="40px"
-                referrerPolicy="no-referrer"
-                className="object-contain"
-                priority
-              />
-            </div>
-            <span className="text-[20px] font-bold tracking-[-0.02em] text-primary whitespace-nowrap">
-              BiznaMtaani
-            </span>
-          </Link>
+              {/* Logo */}
+              <Link href="/" className="flex items-center gap-2 shrink-0">
+                <div className="relative h-7 w-10">
+                  <Image
+                    src="/images/biznamtaani-mark.png"
+                    alt="BiznaMtaani logo"
+                    fill
+                    sizes="40px"
+                    referrerPolicy="no-referrer"
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+                <span className="text-[20px] font-bold tracking-[-0.02em] text-primary whitespace-nowrap">
+                  BiznaMtaani
+                </span>
+              </Link>
             </div>
 
             {/* Center Column: Navigation Links */}
@@ -189,6 +190,13 @@ export function Header() {
                       <DropdownMenuSeparator />
 
                       <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          onClick={() => router.push("/account")}
+                          className="cursor-pointer"
+                        >
+                          <UserIcon className="w-4 h-4 text-secondary mr-2" />
+                          <span>My Account</span>
+                        </DropdownMenuItem>
                         {hasDedicatedDashboard ? (
                           <DropdownMenuItem
                             onClick={() => router.push(roleHome(userRole))}
@@ -207,18 +215,11 @@ export function Header() {
                               <span>Explore Directory</span>
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onClick={() => router.push("/jobs")}
-                              className="cursor-pointer"
-                            >
-                              <Bookmark className="w-4 h-4 text-secondary mr-2" />
-                              <span>Browse Jobs</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => router.push("/onboarding")}
+                              onClick={() => router.push("/account?upgrade=business")}
                               className="cursor-pointer"
                             >
                               <Building className="w-4 h-4 text-secondary mr-2" />
-                              <span>Switch Role / List Business</span>
+                              <span>List your Business</span>
                             </DropdownMenuItem>
                           </>
                         )}
@@ -249,12 +250,14 @@ export function Header() {
                 )}
 
                 {/* Add New Listing button */}
-                <Link href={user ? "/onboarding" : "/login"}>
-                  <Button className="text-primary-foreground font-semibold px-3 transition-all">
-                    <Plus className="w-4 h-4 mr-1" />
-                    Add New Listing
-                  </Button>
-                </Link>
+                {!isRegularUser && (
+                  <Link href={user ? "/onboarding" : "/login"}>
+                    <Button className="text-primary-foreground font-semibold px-3 transition-all">
+                      <Plus className="w-4 h-4 mr-1" />
+                      Add New Listing
+                    </Button>
+                  </Link>
+                )}
               </div>
 
               {/* Mobile Controls */}
@@ -347,3 +350,4 @@ export function Header() {
 }
 
 export default Header;
+

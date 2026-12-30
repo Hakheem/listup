@@ -29,6 +29,7 @@ const ROLE_ROUTES: Record<string, string[]> = {
   "/employer":     ["employer", "admin"],
   "/customer":     ["customer", "admin"],
   "/business":     ["business_owner", "admin"],
+  "/account":      ["user", "customer", "business_owner", "professional", "employer", "job_seeker", "admin"],
   "/jobs":         ["job_seeker", "employer", "admin"],
 };
 

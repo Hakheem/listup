@@ -152,6 +152,14 @@ export function MobileMenu({
 
               {/* User Dropdown/Quick Links */}
               <div className="mt-3 flex flex-col gap-1">
+                <Link
+                  href="/account"
+                  onClick={onClose}
+                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                >
+                  <span>My Account</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+                </Link>
                 {hasDedicatedDashboard ? (
                   <Link
                     href={roleHome(role)}

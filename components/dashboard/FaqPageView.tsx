@@ -414,9 +414,7 @@ export default function FaqPageView() {
             {/* Can't find what you need? CTA Banner */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#b7e4c7] bg-[#f4fbf6] px-5 py-4">
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#053b2c] text-[#4ade80]">
-                  <Sparkles className="h-5 w-5" />
-                </span>
+             
                 <div className="min-w-0">
                   <p className="text-[16px] font-bold text-[#0f172a]">
                     Can&rsquo;t find what you need?

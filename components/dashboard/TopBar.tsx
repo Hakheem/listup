@@ -125,15 +125,15 @@ export default function TopBar({
           <Menu className="h-5 w-5" />
         </button>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13.5px] whitespace-nowrap min-w-0">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] whitespace-nowrap min-w-0">
           <button
             type="button"
             onClick={() => onSelectSection('overview')}
-            className="text-[#64748b] hover:text-[#0f172a] transition-colors cursor-pointer"
+            className=" hidden md:flex text-[#64748b] hover:text-[#0f172a] transition-colors cursor-pointer"
           >
             Workspace
           </button>
-          <span className="text-[#cbd5e1]" aria-hidden="true">
+          <span className=" hidden md:flex text-[#cbd5e1]" aria-hidden="true">
             /
           </span>
           {activeBusinessName ? (
@@ -141,11 +141,11 @@ export default function TopBar({
               <button
                 type="button"
                 onClick={onBackToBusinesses}
-                className="text-[#64748b] hover:text-[#0f172a] transition-colors cursor-pointer"
+                className="text-[#64748b] hidden md:flex hover:text-[#0f172a] transition-colors cursor-pointer"
               >
                 My Businesses
               </button>
-              <span className="text-[#cbd5e1]" aria-hidden="true">
+              <span className="text-[#cbd5e1] hidden md:flex" aria-hidden="true">
                 /
               </span>
               <span className="font-semibold text-[#00aeef] truncate max-w-[160px] sm:max-w-[260px]">

@@ -85,11 +85,10 @@ const ROLES: RoleCard[] = [
   {
     id: "user",
     title: "Community Member",
-    badge: "General Explorer",
-    description: "Explore directories across all 47 counties, bookmark favorites, and stay informed.",
+    badge: "General User",
+    description: "Explore directories across all 47 counties, contact businesses, and leave reviews.",
     icon: Compass,
-    accentColor: "border-slate-500 hover:border-slate-500 hover:bg-slate-50/80",
-    comingSoon: true,
+    accentColor: "border-slate-600 hover:border-slate-600 hover:bg-slate-50/80",
   },
 ];
 
@@ -154,8 +153,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8">
       {/* Top Header */}
       <div className="max-w-4xl mx-auto w-full text-center space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-[#003f88] text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-100 text-[#003f88] text-xs font-semibold">
           <span>Step {step} of 2 &bull; Personalize Your Experience</span>
         </div>
 

@@ -192,9 +192,7 @@ export default function Sidebar({
 
         {/* Bottom Green Promo Card */}
         <div className="mt-6 rounded-2xl bg-[#eaf5eb] border border-[#d7ebd9] p-4">
-          <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-[#dcebdd] text-[#4b6b50]">
-            <Sparkles className="h-4 w-4" />
-          </div>
+      
           <h3 className="text-[14px] font-semibold leading-snug text-[#1e293b]">
             A little boost. A big impact.
           </h3>

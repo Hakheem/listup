@@ -86,11 +86,11 @@ const PROMO_CODES: Record<string, { label: string; type: 'percent' | 'flat'; val
 
 const formatKES = (n: number) => n.toLocaleString('en-KE');
 
-const normalizePlanId = (plan: string): PlanId => {
+const normalizePlanId = (plan: string): PlanId | 'Free trial' => {
   if (plan === 'Growth' || plan === 'Business' || plan === 'Starter') {
     return plan;
   }
-  return 'Starter';
+  return 'Free trial';
 };
 
 interface BillingModuleProps {
@@ -108,15 +108,41 @@ export default function BillingModule({
   billingHistory,
   isCheckout,
   onCheckoutChange,
-  onSelectPlan,
+  onSelectPlan: _onSelectPlan,
 }: BillingModuleProps) {
   const activePlanId = normalizePlanId(currentPlan);
+  const isFreeTrial = activePlanId === 'Free trial';
+
+  const [nowMs] = useState(() => Date.now());
+
+  const trialState = useMemo(() => {
+    if (!settings.trialEndsAt) {
+      return {
+        isTrialActive: isFreeTrial,
+        trialDaysLeft: isFreeTrial ? 14 : 0,
+        trialEndsLabel: '',
+      };
+    }
+    const endsAt = new Date(settings.trialEndsAt);
+    const diffMs = endsAt.getTime() - nowMs;
+    const isTrialActive = diffMs > 0;
+    const trialDaysLeft = isTrialActive
+      ? Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)))
+      : 0;
+    const trialEndsLabel = endsAt.toLocaleDateString('en-KE', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    return { isTrialActive, trialDaysLeft, trialEndsLabel };
+  }, [settings.trialEndsAt, isFreeTrial, nowMs]);
+
+  const isTrialExpired = isFreeTrial && !trialState.isTrialActive;
+  const isPaidDuringTrial = !isFreeTrial && trialState.isTrialActive;
 
   const [cycle, setCycle] = useState<BillingCycle>('annual');
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>('Growth');
-  const [history, setHistory] = useState<BillingRecord[]>(
-    billingHistory ?? BILLING_HISTORY
-  );
+  const history = billingHistory ?? BILLING_HISTORY;
 
   // Checkout state
   const [fullName, setFullName] = useState(settings.studioName || 'System Studio');
@@ -208,48 +234,32 @@ export default function BillingModule({
     }
   };
 
-  const handleConfirmPayment = () => {
+  const handlePaystackCheckout = async () => {
     setPayError('');
-    if (payMethod === 'card') {
-      const digits = cardNumber.replace(/\D/g, '');
-      if (digits.length < 12) {
-        setPayError('Enter a valid card number.');
-        return;
-      }
-      if (!cardExpiry.trim() || cardCvv.trim().length < 3) {
-        setPayError('Enter card expiry and CVV.');
-        return;
-      }
-    } else if (mobileMode === 'stk') {
-      const digits = phoneInput.replace(/\D/g, '');
-      if (digits.length < 9) {
-        setPayError('Enter a valid Kenyan mobile money number.');
-        return;
-      }
-    }
-
     setIsProcessing(true);
-    window.setTimeout(() => {
-      const todayLabel = new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
+    try {
+      const res = await fetch('/api/paystack/initialize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan: selectedPlan.id,
+          cycle,
+          email: email.trim() || settings.email,
+          fullName: fullName.trim() || settings.studioName,
+          amountKes: checkoutPricing.total,
+        }),
       });
-      setHistory((prev) => [
-        {
-          id: `INV-${new Date().getFullYear()}-${String(prev.length + 5).padStart(2, '0')}`,
-          date: todayLabel,
-          description: `${selectedPlan.id} Plan — ${cycle === 'annual' ? 'Annual' : 'Monthly'} subscription`,
-          amount: `KES ${formatKES(checkoutPricing.total)}`,
-          status: 'Paid',
-        },
-        ...prev,
-      ]);
+      const data = await res.json();
+      if (!res.ok || !data?.authorization_url) {
+        setPayError(data?.error || 'Could not start Paystack checkout.');
+        setIsProcessing(false);
+        return;
+      }
+      window.location.assign(data.authorization_url);
+    } catch {
+      setPayError('Network error while connecting to Paystack.');
       setIsProcessing(false);
-      setPayModalOpen(false);
-      onCheckoutChange(false);
-      onSelectPlan(selectedPlan.id, cycle, checkoutPricing.total);
-    }, 900);
+    }
   };
 
   /* ===================== CHECKOUT VIEW ===================== */
@@ -349,15 +359,26 @@ export default function BillingModule({
                 statement.
               </p>
 
+              {payError && (
+                <p className="rounded-lg border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-[12.5px] font-medium text-[#dc2626]">
+                  {payError}
+                </p>
+              )}
+
               <button
                 type="button"
-                onClick={() => {
-                  setPayError('');
-                  setPayModalOpen(true);
-                }}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-[#003c8f] px-6 text-[14px] font-semibold text-white hover:bg-[#002f70] transition-colors cursor-pointer"
+                disabled={isProcessing}
+                onClick={handlePaystackCheckout}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#003c8f] px-6 text-[14px] font-semibold text-white hover:bg-[#002f70] disabled:opacity-70 transition-colors cursor-pointer"
               >
-                Continue to payment · Ksh {formatKES(checkoutPricing.total)}
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Redirecting to Paystack...</span>
+                  </>
+                ) : (
+                  <span>Continue to payment · Ksh {formatKES(checkoutPricing.total)}</span>
+                )}
               </button>
 
               <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#64748b]">
@@ -421,6 +442,13 @@ export default function BillingModule({
                   Ksh {formatKES(checkoutPricing.total)}
                 </span>
               </div>
+
+              {trialState.isTrialActive && trialState.trialEndsLabel && (
+                <div className="rounded-lg border border-[#bae6fd] bg-[#f0f9ff] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#0369a1]">
+                  Your free trial runs until <strong>{trialState.trialEndsLabel}</strong>. Paying now locks in your{' '}
+                  <strong>{selectedPlan.id}</strong> plan, which will start counting once your trial expires.
+                </div>
+              )}
 
               {/* Promo Code Input */}
               <div className="pt-1">
@@ -657,7 +685,7 @@ export default function BillingModule({
                       <button
                         type="button"
                         disabled={isProcessing}
-                        onClick={handleConfirmPayment}
+                        onClick={handlePaystackCheckout}
                         className="mx-auto flex h-10 w-full max-w-[240px] items-center justify-center gap-2 rounded-lg bg-[#52c478] text-[13px] font-semibold text-white hover:bg-[#43af67] disabled:opacity-70 transition-colors cursor-pointer"
                       >
                         {isProcessing ? (
@@ -728,8 +756,24 @@ export default function BillingModule({
             Your Current Plan
           </p>
           <p className="mt-0.5 text-[22px] sm:text-[25px] font-semibold leading-tight text-[#f5b041]">
-            {activePlanId}
+            {isTrialExpired ? 'Free trial ended' : activePlanId}
           </p>
+          {isFreeTrial && trialState.isTrialActive && (
+            <p className="mt-1.5 text-[12.5px] text-[#cbd5e1]">
+              {trialState.trialDaysLeft} day{trialState.trialDaysLeft === 1 ? '' : 's'} left
+              {trialState.trialEndsLabel ? ` · Ends ${trialState.trialEndsLabel}` : ''}. Pay early and your plan starts after the trial.
+            </p>
+          )}
+          {isTrialExpired && (
+            <p className="mt-1.5 text-[12.5px] text-[#fecaca]">
+              Your free trial expired{trialState.trialEndsLabel ? ` on ${trialState.trialEndsLabel}` : ''}. Choose a plan below to continue.
+            </p>
+          )}
+          {isPaidDuringTrial && trialState.trialEndsLabel && (
+            <p className="mt-1.5 text-[12.5px] text-[#bae6fd]">
+              Free trial active ({trialState.trialDaysLeft} day{trialState.trialDaysLeft === 1 ? '' : 's'} left) · {activePlanId} starts counting on {trialState.trialEndsLabel}.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
@@ -788,18 +832,24 @@ export default function BillingModule({
                     KES
                   </span>
                   <span className="text-[38px] font-medium leading-none tracking-[-0.03em] text-[#0f172a] tabular-nums">
-                    {formatKES(pricing.displayMonthly)}
+                    {formatKES(
+                      cycle === 'annual'
+                        ? pricing.billedTotal
+                        : pricing.displayMonthly
+                    )}
                   </span>
                   <span className="text-[10.5px] font-semibold tracking-[0.06em] text-[#64748b] uppercase">
-                    / Month
+                    {cycle === 'annual' ? '/ Year' : '/ Month'}
                   </span>
                 </div>
 
-                <div className="mt-3">
-                  <span className="inline-flex rounded-full bg-[#e3f4fd] px-3 py-1 text-[10px] font-semibold tracking-[0.04em] text-[#00a6e6] uppercase tabular-nums">
-                    {pricing.savingsLabel}
-                  </span>
-                </div>
+                {pricing.annualDiscount > 0 && (
+                  <div className="mt-3">
+                    <span className="inline-flex rounded-full bg-[#e3f4fd] px-3 py-1 text-[10px] font-semibold tracking-[0.04em] text-[#00a6e6] uppercase tabular-nums">
+                      {pricing.savingsLabel}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 text-center space-y-2">
@@ -821,7 +871,7 @@ export default function BillingModule({
                     onClick={() => handleOpenCheckout(plan.id)}
                     className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#003c8f] text-[13px] font-semibold text-white hover:bg-[#002f70] transition-colors cursor-pointer"
                   >
-                    <span>Switch to {plan.id}</span>
+                    <span>{isFreeTrial ? `Subscribe to ${plan.id}` : `Switch to ${plan.id}`}</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 ) : (
@@ -830,7 +880,7 @@ export default function BillingModule({
                     onClick={() => handleOpenCheckout(plan.id)}
                     className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#4fc3f7] bg-white text-[13px] font-semibold text-[#00a6e6] hover:bg-[#f0f9ff] transition-colors cursor-pointer"
                   >
-                    <span>Switch to {plan.id}</span>
+                    <span>{isFreeTrial ? `Subscribe to ${plan.id}` : `Switch to ${plan.id}`}</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 )}

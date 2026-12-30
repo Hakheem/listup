@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, CalendarDays, MapPin, Stethoscope } from "lucide-react";
+import { BadgeCheck, CalendarDays, MapPin } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,9 +27,14 @@ export default async function BusinessProfilePage({
 }) {
   const { category, slug } = await params;
   const categoryListings = await getDirectoryListings({ categorySlug: category });
+  const matchesSlugOrId = (b: { id: string; slug: string; name: string }) =>
+    b.slug === slug ||
+    b.id === slug ||
+    `${b.name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}-${b.id.slice(0, 6)}` ===
+      slug;
   const business =
-    categoryListings.find((b) => b.slug === slug || b.id === slug) ??
-    (await getDirectoryListings()).find((b) => b.slug === slug || b.id === slug);
+    categoryListings.find(matchesSlugOrId) ??
+    (await getDirectoryListings()).find(matchesSlugOrId);
   if (!business) notFound();
 
   const address = business.address ?? business.location;
@@ -94,8 +99,20 @@ export default async function BusinessProfilePage({
           <MapPin className="size-3.5" /> {business.location}
         </span>
         {business.openStatus && (
-          <span className="flex items-center gap-1 font-medium text-emerald-600">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+          <span
+            className={`flex items-center gap-1 font-medium ${
+              business.openStatus.toLowerCase().includes("closed")
+                ? "text-red-600"
+                : "text-emerald-600"
+            }`}
+          >
+            <span
+              className={`size-1.5 rounded-full ${
+                business.openStatus.toLowerCase().includes("closed")
+                  ? "bg-red-500"
+                  : "bg-emerald-500"
+              }`}
+            />
             {business.openStatus}
           </span>
         )}
@@ -197,19 +214,14 @@ export default async function BusinessProfilePage({
                     {services.map((s) => (
                       <li
                         key={s.title}
-                        className="flex gap-3 rounded-lg border p-3"
+                        className="rounded-lg border p-3.5"
                       >
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent">
-                          <Stethoscope className="size-4 text-primary" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-primary">
-                            {s.title}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {s.description}
-                          </p>
-                        </div>
+                        <p className="text-sm font-semibold text-primary">
+                          {s.title}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {s.description}
+                        </p>
                       </li>
                     ))}
                   </ul>
